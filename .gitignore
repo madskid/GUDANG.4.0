@@ -26,3 +26,10 @@ b.txt
 c.txt
 test.txt
 
+# Large binary files - prevent accidental committing
+*.tar.gz
+*.zip
+*.rar
+*.7z
+*.gz
+

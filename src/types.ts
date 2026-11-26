@@ -23,6 +23,28 @@ export interface Company {
   disabled?: boolean;
 }
 
+export type ActivityAction = 'LOGIN' | 'LOGOUT' | 'CREATE' | 'UPDATE' | 'DELETE';
+export type ActivityEntity =
+  | 'AUTH'
+  | 'GOODS'
+  | 'TRANSACTION'
+  | 'EQUIPMENT'
+  | 'VEHICLE'
+  | 'TECHNICIAN'
+  | 'USER'
+  | 'COMPANY';
+
+export interface ActivityLog {
+  id: string;
+  adminId: string;
+  companyId?: string | null;
+  username: string;
+  action: ActivityAction;
+  entity: ActivityEntity;
+  description: string;
+  date: string;
+}
+
 export interface Technician {
   id: string;
   adminId: string;

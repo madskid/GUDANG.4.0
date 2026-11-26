@@ -5,6 +5,8 @@ import { TransactionType } from '../../types';
 import { motion } from 'motion/react';
 import { ConfirmDeleteModal } from '../ConfirmDeleteModal';
 import { AutocompleteInput } from '../AutocompleteInput';
+import { TimeFilter, matchesTimeFilter, TimeFilterValue } from '../TimeFilter';
+import { FilterSelect } from '../FilterSelect';
 
 export const GoodsView: React.FC = () => {
   const { goods, goodsTransactions, technicians, addGoodsItem, addGoodsTransaction, removeGoodsItem, currentUser } = useAppContext();
@@ -21,10 +23,25 @@ export const GoodsView: React.FC = () => {
   const [newItem, setNewItem] = useState({ name: '', category: '', stock: 0, minStock: 0, unit: '' });
   const [txForm, setTxForm] = useState({ type: 'IN' as TransactionType, quantity: 1, notes: '', pic: '' });
   const [searchQuery, setSearchQuery] = useState('');
+  const [sortBy, setSortBy] = useState<'date' | 'item' | 'pic'>('date');
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
+  const [timeFilter, setTimeFilter] = useState<TimeFilterValue>({ mode: 'all' });
+  const [filterItemId, setFilterItemId] = useState('');
+  const [filterPic, setFilterPic] = useState('');
 
   // Auto-suggest lists
   const uniqueCategories = useMemo(() => Array.from(new Set(goods.map(item => item.category))).filter(Boolean), [goods]);
   const uniqueUnits = useMemo(() => Array.from(new Set(goods.map(item => item.unit))).filter(Boolean), [goods]);
+  const itemOptions = useMemo(
+    () => goods.map(g => ({ value: g.id, label: g.name })).sort((a, b) => a.label.localeCompare(b.label)),
+    [goods]
+  );
+  const picOptions = useMemo(
+    () => Array.from(new Set(goodsTransactions.map(tx => tx.pic).filter((p): p is string => !!p)))
+      .sort((a, b) => a.localeCompare(b))
+      .map(p => ({ value: p, label: p })),
+    [goodsTransactions]
+  );
 
   const handleAddItem = (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,6 +75,35 @@ export const GoodsView: React.FC = () => {
   const similarGoods = newItem.name.trim().length > 1 
     ? goods.filter(g => g.name.toLowerCase().includes(newItem.name.trim().toLowerCase()) && g.name.toLowerCase() !== newItem.name.trim().toLowerCase()).slice(0, 3) 
     : [];
+
+  const sortedTransactions = useMemo(() => {
+    return [...goodsTransactions]
+      .filter(tx => matchesTimeFilter(tx.date, timeFilter))
+      .filter(tx => !filterItemId || tx.itemId === filterItemId)
+      .filter(tx => !filterPic || tx.pic === filterPic)
+      .sort((a, b) => {
+        let comparison = 0;
+        if (sortBy === 'date') {
+          comparison = new Date(a.date).getTime() - new Date(b.date).getTime();
+        } else if (sortBy === 'item') {
+          const itemA = goods.find(g => g.id === a.itemId)?.name || '';
+          const itemB = goods.find(g => g.id === b.itemId)?.name || '';
+          comparison = itemA.localeCompare(itemB);
+        } else if (sortBy === 'pic') {
+          comparison = (a.pic || '').localeCompare(b.pic || '');
+        }
+        return sortOrder === 'desc' ? -comparison : comparison;
+      });
+  }, [goodsTransactions, sortBy, sortOrder, goods, timeFilter, filterItemId, filterPic]);
+
+  const handleSort = (field: 'date' | 'item' | 'pic') => {
+    if (sortBy === field) {
+      setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
+    } else {
+      setSortBy(field);
+      setSortOrder('asc');
+    }
+  };
 
   return (
     <div className="p-6 max-w-6xl mx-auto space-y-6">
@@ -100,6 +146,25 @@ export const GoodsView: React.FC = () => {
                 Barang Baru
               </button>
             )}
+          </div>
+        )}
+        {activeTab === 'riwayat' && (
+          <div className="w-full md:w-auto pb-2 flex flex-wrap items-center gap-2">
+            <FilterSelect
+              value={filterItemId}
+              onChange={setFilterItemId}
+              options={itemOptions}
+              placeholder="Semua Barang"
+              className="w-full sm:w-44"
+            />
+            <FilterSelect
+              value={filterPic}
+              onChange={setFilterPic}
+              options={picOptions}
+              placeholder="Semua Penanggung Jawab"
+              className="w-full sm:w-52"
+            />
+            <TimeFilter value={timeFilter} onChange={setTimeFilter} accent="blue" />
           </div>
         )}
       </div>
@@ -173,16 +238,31 @@ export const GoodsView: React.FC = () => {
             <table className="w-full text-left border-collapse whitespace-nowrap">
               <thead>
                 <tr className="bg-slate-50 text-slate-600 border-b border-slate-200">
-                <th className="p-4 font-semibold text-sm">Waktu</th>
-                <th className="p-4 font-semibold text-sm">Barang</th>
+                <th className="p-4 font-semibold text-sm cursor-pointer select-none hover:bg-slate-100 transition-colors" onClick={() => handleSort('date')}>
+                  <div className="flex items-center space-x-1">
+                    <span>Waktu</span>
+                    {sortBy === 'date' && (sortOrder === 'asc' ? <ArrowUp size={14} /> : <ArrowDown size={14} />)}
+                  </div>
+                </th>
+                <th className="p-4 font-semibold text-sm cursor-pointer select-none hover:bg-slate-100 transition-colors" onClick={() => handleSort('item')}>
+                  <div className="flex items-center space-x-1">
+                    <span>Barang</span>
+                    {sortBy === 'item' && (sortOrder === 'asc' ? <ArrowUp size={14} /> : <ArrowDown size={14} />)}
+                  </div>
+                </th>
                 <th className="p-4 font-semibold text-sm">Tipe</th>
                 <th className="p-4 font-semibold text-sm">Jumlah</th>
-                <th className="p-4 font-semibold text-sm">Penanggung Jawab</th>
+                <th className="p-4 font-semibold text-sm cursor-pointer select-none hover:bg-slate-100 transition-colors" onClick={() => handleSort('pic')}>
+                  <div className="flex items-center space-x-1">
+                    <span>Penanggung Jawab</span>
+                    {sortBy === 'pic' && (sortOrder === 'asc' ? <ArrowUp size={14} /> : <ArrowDown size={14} />)}
+                  </div>
+                </th>
                 <th className="p-4 font-semibold text-sm">Keterangan</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {goodsTransactions.map(tx => {
+              {sortedTransactions.map(tx => {
                 const item = goods.find(g => g.id === tx.itemId);
                 return (
                   <tr key={tx.id} className="hover:bg-slate-50 transition-colors">
@@ -207,7 +287,7 @@ export const GoodsView: React.FC = () => {
                   </tr>
                 );
               })}
-              {goodsTransactions.length === 0 && (
+              {sortedTransactions.length === 0 && (
                 <tr><td colSpan={6} className="p-8 text-center text-slate-500">Belum ada riwayat transaksi</td></tr>
               )}
             </tbody>

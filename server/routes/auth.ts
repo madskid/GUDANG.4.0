@@ -3,6 +3,8 @@ import { prisma } from '../lib/prisma.js';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { isRole } from '../../src/utils/text.js';
+import { authenticateToken, AuthRequest } from '../middleware/auth.js';
+import { logActivity } from '../lib/activityLog.js';
 
 const router = Router();
 
@@ -46,10 +48,19 @@ router.post('/login', async (req, res) => {
     }
 
     const token = jwt.sign(
-      { id: user.id, role: user.role, companyId: user.companyId },
+      { id: user.id, role: user.role, companyId: user.companyId, username: user.username },
       process.env.JWT_SECRET || 'warehouse-app-secret-key-2026',
       { expiresIn: '8h' }
     );
+
+    await logActivity({
+      adminId: user.id,
+      username: user.username,
+      companyId: user.companyId,
+      action: 'LOGIN',
+      entity: 'AUTH',
+      description: `${user.name} (${user.username}) berhasil login`,
+    });
 
     res.json({
       token,
@@ -65,6 +76,21 @@ router.post('/login', async (req, res) => {
     });
   } catch (error) {
     console.error('Login error:', error);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+});
+
+router.post('/logout', authenticateToken, async (req: AuthRequest, res) => {
+  try {
+    await logActivity({
+      req,
+      action: 'LOGOUT',
+      entity: 'AUTH',
+      description: `Pengguna ${req.user?.username ?? ''} logout`,
+    });
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Logout error:', error);
     res.status(500).json({ message: 'Internal server error' });
   }
 });

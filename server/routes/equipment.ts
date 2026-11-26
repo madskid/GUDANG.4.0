@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { prisma } from '../lib/prisma.js';
 import { authenticateToken, requireWriteAccess, AuthRequest } from '../middleware/auth.js';
 import { normalizeBody, isRole } from '../../src/utils/text.js';
+import { logActivity } from '../lib/activityLog.js';
 
 const router = Router();
 router.use(authenticateToken);
@@ -48,6 +49,13 @@ router.post('/', requireWriteAccess, async (req: AuthRequest, res) => {
         status: 'Tersedia',
       },
     });
+    await logActivity({
+      req,
+      action: 'CREATE',
+      entity: 'EQUIPMENT',
+      companyId: item.companyId,
+      description: `Menambahkan alat "${item.name}"`,
+    });
     res.status(201).json(item);
   } catch (error) {
     console.error('Error creating equipment:', error);
@@ -63,6 +71,13 @@ router.delete('/:id', requireWriteAccess, async (req: AuthRequest, res) => {
       return;
     }
     await prisma.equipmentItem.delete({ where: { id: req.params.id } });
+    await logActivity({
+      req,
+      action: 'DELETE',
+      entity: 'EQUIPMENT',
+      companyId: item.companyId,
+      description: `Menghapus alat "${item.name}"`,
+    });
     res.json({ success: true });
   } catch (error) {
     console.error('Error deleting equipment:', error);
@@ -82,6 +97,13 @@ router.patch('/:id/condition', requireWriteAccess, async (req: AuthRequest, res)
     const item = await prisma.equipmentItem.update({
       where: { id: req.params.id },
       data: { condition: req.body.condition },
+    });
+    await logActivity({
+      req,
+      action: 'UPDATE',
+      entity: 'EQUIPMENT',
+      companyId: item.companyId,
+      description: `Mengubah kondisi alat "${item.name}" menjadi ${item.condition}`,
     });
     res.json(item);
   } catch (error) {
@@ -145,6 +167,17 @@ router.post('/logs', requireWriteAccess, async (req: AuthRequest, res) => {
           notes,
         },
       });
+    });
+    const eqItem = await prisma.equipmentItem.findUnique({
+      where: { id: equipmentId },
+      select: { name: true },
+    });
+    await logActivity({
+      req,
+      action: 'CREATE',
+      entity: 'EQUIPMENT',
+      companyId: result.companyId,
+      description: `${action === 'PINJAM' ? 'Peminjaman' : 'Pengembalian'} alat "${eqItem?.name ?? equipmentId}" oleh ${user}`,
     });
     res.status(201).json(result);
   } catch (error: any) {

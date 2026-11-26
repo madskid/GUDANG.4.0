@@ -122,7 +122,16 @@ export const apiUsers = {
   delete: (id: string) => request<void>(`/users/${id}`, { method: 'DELETE' }),
 };
 
-export const apiLogout = () => {
+export const apiLogout = async () => {
+  const token = getStoredToken();
+  if (token) {
+    try {
+      await fetch(`${API_BASE}/auth/logout`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      });
+    } catch (_e) { /* ignore network errors on logout */ }
+  }
   setStoredToken(null);
   localStorage.removeItem('warehouse_user');
 };

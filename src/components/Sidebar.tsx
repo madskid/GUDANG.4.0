@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { LayoutDashboard, Package, Wrench, Truck, Users, Download, LogOut, UserCircle, Building } from 'lucide-react';
+import { LayoutDashboard, Package, Wrench, Truck, Users, Download, LogOut, UserCircle, Building, History } from 'lucide-react';
 import { useAppContext } from '../store';
 
 interface SidebarProps {
@@ -21,11 +21,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => 
   ];
 
   const navItems = currentUser?.role === 'superadmin'
-    ? [...allItems, { id: 'users', label: 'Manajemen Akun', icon: <Building size={20} /> }]
+    ? [...allItems, { id: 'users', label: 'Manajemen Akun', icon: <Building size={20} /> }, { id: 'activity-logs', label: 'Log Aktivitas', icon: <History size={20} /> }]
     : currentUser?.role === 'admin'
-    ? allItems
+    ? [...allItems, { id: 'activity-logs', label: 'Log Aktivitas', icon: <History size={20} /> }]
     : currentUser?.role === 'pengawas'
-    ? allItems   // Pengawas dapat melihat semua menu (read-only)
+    ? [...allItems, { id: 'activity-logs', label: 'Log Aktivitas', icon: <History size={20} /> }]   // Pengawas dapat melihat semua menu (read-only)
     : currentUser?.role === 'teknisi'
     ? allItems.filter(item => item.id === 'technicians' || item.id === 'dashboard')
     : [{ id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard size={20} /> }];

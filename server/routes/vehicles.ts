@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { prisma } from '../lib/prisma.js';
 import { authenticateToken, requireWriteAccess, AuthRequest } from '../middleware/auth.js';
 import { normalizeBody, isRole } from '../../src/utils/text.js';
+import { logActivity } from '../lib/activityLog.js';
 
 const router = Router();
 router.use(authenticateToken);
@@ -67,6 +68,13 @@ router.post('/', requireWriteAccess, async (req: AuthRequest, res) => {
         serviceInterval: Math.max(1, Number(serviceInterval) || 10000),
       },
     });
+    await logActivity({
+      req,
+      action: 'CREATE',
+      entity: 'VEHICLE',
+      companyId: item.companyId,
+      description: `Menambahkan kendaraan "${item.name}" (${item.plateNumber})`,
+    });
     res.status(201).json(item);
   } catch (error) {
     console.error('Error creating vehicle:', error);
@@ -85,6 +93,13 @@ router.patch('/:id/status', requireWriteAccess, async (req: AuthRequest, res) =>
       where: { id: req.params.id },
       data: { status: req.body.status },
     });
+    await logActivity({
+      req,
+      action: 'UPDATE',
+      entity: 'VEHICLE',
+      companyId: updated.companyId,
+      description: `Mengubah status kendaraan "${updated.name}" (${updated.plateNumber}) menjadi ${updated.status}`,
+    });
     res.json(updated);
   } catch (error) {
     console.error('Error updating vehicle status:', error);
@@ -100,6 +115,13 @@ router.delete('/:id', requireWriteAccess, async (req: AuthRequest, res) => {
       return;
     }
     await prisma.vehicleItem.delete({ where: { id: req.params.id } });
+    await logActivity({
+      req,
+      action: 'DELETE',
+      entity: 'VEHICLE',
+      companyId: item.companyId,
+      description: `Menghapus kendaraan "${item.name}" (${item.plateNumber})`,
+    });
     res.json({ success: true });
   } catch (error) {
     console.error('Error deleting vehicle:', error);
@@ -161,6 +183,17 @@ router.post('/logs', requireWriteAccess, async (req: AuthRequest, res) => {
         },
       });
     });
+    const vItem = await prisma.vehicleItem.findUnique({
+      where: { id: vehicleId },
+      select: { name: true, plateNumber: true },
+    });
+    await logActivity({
+      req,
+      action: 'CREATE',
+      entity: 'VEHICLE',
+      companyId: result.companyId,
+      description: `Perjalanan dimulai: "${vItem?.name ?? vehicleId}" (${vItem?.plateNumber ?? '-'}) oleh ${driver} - ${purpose}`,
+    });
     res.status(201).json(result);
   } catch (error: any) {
     console.error('Error creating vehicle log:', error);
@@ -199,6 +232,17 @@ router.patch('/logs/:logId/finish', requireWriteAccess, async (req: AuthRequest,
           endOdometer: endOdometer !== undefined ? Math.max(log.startOdometer, Number(endOdometer)) : undefined
         },
       });
+    });
+    const finishedVehicle = await prisma.vehicleItem.findUnique({
+      where: { id: log.vehicleId },
+      select: { name: true, plateNumber: true },
+    });
+    await logActivity({
+      req,
+      action: 'UPDATE',
+      entity: 'VEHICLE',
+      companyId: result.companyId,
+      description: `Perjalanan selesai: "${finishedVehicle?.name ?? log.vehicleId}" (${finishedVehicle?.plateNumber ?? '-'}) oleh ${log.driver}`,
     });
     res.json(result);
   } catch (error: any) {
@@ -261,6 +305,14 @@ router.post('/needs', requireWriteAccess, async (req: AuthRequest, res) => {
           pic,
         },
       });
+    });
+
+    await logActivity({
+      req,
+      action: 'CREATE',
+      entity: 'VEHICLE',
+      companyId: result.companyId,
+      description: `Mencatat kebutuhan ${type} untuk kendaraan "${v.name}" (${v.plateNumber})${description ? `: ${description}` : ''}`,
     });
 
     res.status(201).json(result);

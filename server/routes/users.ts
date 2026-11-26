@@ -3,6 +3,7 @@ import { prisma } from '../lib/prisma.js';
 import bcrypt from 'bcrypt';
 import { authenticateToken, authorizeRole, AuthRequest } from '../middleware/auth.js';
 import { normalizeBody, isRole } from '../../src/utils/text.js';
+import { logActivity } from '../lib/activityLog.js';
 
 const router = Router();
 router.use(authenticateToken);
@@ -58,6 +59,13 @@ router.post('/', authorizeRole(['superadmin', 'admin']), async (req: AuthRequest
         disabled: false,
       },
     });
+    await logActivity({
+      req,
+      action: 'CREATE',
+      entity: 'USER',
+      companyId: user.companyId,
+      description: `Menambahkan akun login "${user.username}" (${user.name})`,
+    });
     res.status(201).json({
       id: user.id, username: user.username, role: user.role,
       name: user.name, companyId: user.companyId, contact: user.contact,
@@ -87,6 +95,13 @@ router.put('/:id', authorizeRole(['superadmin', 'admin']), async (req: AuthReque
     if (role) data.role = String(role).toUpperCase();
 
     const user = await prisma.user.update({ where: { id: req.params.id }, data });
+    await logActivity({
+      req,
+      action: 'UPDATE',
+      entity: 'USER',
+      companyId: user.companyId,
+      description: `Memperbarui akun login "${user.username}" (${user.name})`,
+    });
     res.json({
       id: user.id, username: user.username, role: user.role,
       name: user.name, companyId: user.companyId, contact: user.contact,
@@ -106,6 +121,13 @@ router.patch('/:id/disabled', authorizeRole(['superadmin', 'admin']), async (req
       where: { id: req.params.id },
       data: { disabled },
     });
+    await logActivity({
+      req,
+      action: 'UPDATE',
+      entity: 'USER',
+      companyId: user.companyId,
+      description: `${user.disabled ? 'Menonaktifkan' : 'Mengaktifkan'} akun login "${user.username}" (${user.name})`,
+    });
     res.json({ id: user.id, disabled: user.disabled });
   } catch (error) {
     console.error('Error toggling user:', error);
@@ -116,7 +138,15 @@ router.patch('/:id/disabled', authorizeRole(['superadmin', 'admin']), async (req
 // DELETE user
 router.delete('/:id', authorizeRole(['superadmin', 'admin']), async (req, res) => {
   try {
+    const existing = await prisma.user.findUnique({ where: { id: req.params.id } });
     await prisma.user.delete({ where: { id: req.params.id } });
+    await logActivity({
+      req,
+      action: 'DELETE',
+      entity: 'USER',
+      companyId: existing?.companyId ?? null,
+      description: `Menghapus akun login "${existing?.username ?? req.params.id}"`,
+    });
     res.json({ success: true });
   } catch (error) {
     console.error('Error deleting user:', error);

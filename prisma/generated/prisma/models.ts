@@ -10,6 +10,7 @@
  */
 export type * from './models/User.ts'
 export type * from './models/Company.ts'
+export type * from './models/ActivityLog.ts'
 export type * from './models/Technician.ts'
 export type * from './models/GoodsItem.ts'
 export type * from './models/GoodsTransaction.ts'

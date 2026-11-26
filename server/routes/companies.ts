@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { prisma } from '../lib/prisma.js';
 import { authenticateToken, authorizeRole } from '../middleware/auth.js';
 import { normalizeBody } from '../../src/utils/text.js';
+import { logActivity } from '../lib/activityLog.js';
 
 const router = Router();
 router.use(authenticateToken);
@@ -25,6 +26,13 @@ router.post('/', authorizeRole(['superadmin']), async (req, res) => {
     const company = await prisma.company.create({
       data: { name, disabled: disabled ?? false },
     });
+    await logActivity({
+      req,
+      action: 'CREATE',
+      entity: 'COMPANY',
+      companyId: company.id,
+      description: `Menambahkan perusahaan/cabang "${company.name}"`,
+    });
     res.status(201).json(company);
   } catch (error) {
     console.error('Error creating company:', error);
@@ -40,6 +48,13 @@ router.put('/:id', authorizeRole(['superadmin']), async (req, res) => {
       where: { id: req.params.id },
       data: { ...(name !== undefined && { name }), ...(disabled !== undefined && { disabled }) },
     });
+    await logActivity({
+      req,
+      action: 'UPDATE',
+      entity: 'COMPANY',
+      companyId: company.id,
+      description: `Memperbarui perusahaan/cabang "${company.name}"`,
+    });
     res.json(company);
   } catch (error) {
     console.error('Error updating company:', error);
@@ -54,6 +69,13 @@ router.patch('/:id/disabled', authorizeRole(['superadmin']), async (req, res) =>
       where: { id: req.params.id },
       data: { disabled: req.body.disabled },
     });
+    await logActivity({
+      req,
+      action: 'UPDATE',
+      entity: 'COMPANY',
+      companyId: company.id,
+      description: `${company.disabled ? 'Menonaktifkan' : 'Mengaktifkan'} perusahaan/cabang "${company.name}"`,
+    });
     res.json(company);
   } catch (error) {
     console.error('Error toggling company:', error);
@@ -64,7 +86,15 @@ router.patch('/:id/disabled', authorizeRole(['superadmin']), async (req, res) =>
 // DELETE company (cascade deletes related data via Prisma schema)
 router.delete('/:id', authorizeRole(['superadmin']), async (req, res) => {
   try {
+    const existing = await prisma.company.findUnique({ where: { id: req.params.id } });
     await prisma.company.delete({ where: { id: req.params.id } });
+    await logActivity({
+      req,
+      action: 'DELETE',
+      entity: 'COMPANY',
+      companyId: existing?.id ?? null,
+      description: `Menghapus perusahaan/cabang "${existing?.name ?? req.params.id}"`,
+    });
     res.json({ success: true });
   } catch (error) {
     console.error('Error deleting company:', error);

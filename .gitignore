@@ -15,3 +15,14 @@ database/*.db-journal
 database/*.db-wal
 database/*.db-shm
 
+# AI assistant tooling directories (not project code)
+.agents/
+.claude/
+.windsurf/
+
+# Scratch/temp files
+a.txt
+b.txt
+c.txt
+test.txt
+

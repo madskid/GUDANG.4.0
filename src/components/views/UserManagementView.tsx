@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useAppContext } from '../../store';
-import { Plus, X, Building, User as UserIcon, Phone, Search, Trash2, Key } from 'lucide-react';
+import { Plus, X, Building, User as UserIcon, Phone, Search, Trash2, Key, Eye, EyeOff } from 'lucide-react';
 import { UserRole, Company, User } from '../../types';
 import { ConfirmDeleteModal } from '../ConfirmDeleteModal';
 
@@ -27,6 +27,8 @@ export const UserManagementView: React.FC = () => {
   const [editingUserId, setEditingUserId] = useState<string | null>(null);
   const [editingCompanyId, setEditingCompanyId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showTablePasswords, setShowTablePasswords] = useState(false);
   const [newUser, setNewUser] = useState<Omit<User, 'id'>>({
     name: '',
     username: '',
@@ -136,6 +138,7 @@ export const UserManagementView: React.FC = () => {
           <button
             onClick={() => {
               setEditingUserId(null);
+              setShowPassword(false);
               setNewUser({ name: '', username: '', password: '', role: 'admin', companyId: companies[0]?.id ?? '', contact: '', disabled: false });
               setIsAddUserModalOpen(true);
             }}
@@ -234,7 +237,17 @@ export const UserManagementView: React.FC = () => {
               <tr>
                 <th className="px-6 py-4 font-semibold">Nama PIC</th>
                 <th className="px-6 py-4 font-semibold">Username</th>
-                <th className="px-6 py-4 font-semibold">Password</th>
+                <th className="px-6 py-4 font-semibold">
+                  <button
+                    type="button"
+                    onClick={() => setShowTablePasswords(v => !v)}
+                    className="inline-flex items-center gap-1 hover:text-slate-800 transition-colors"
+                    title={showTablePasswords ? 'Sembunyikan semua password' : 'Tampilkan semua password'}
+                  >
+                    <span>Password</span>
+                    {showTablePasswords ? <EyeOff size={14} /> : <Eye size={14} />}
+                  </button>
+                </th>
                 <th className="px-6 py-4 font-semibold">Perusahaan / Cabang</th>
                 <th className="px-6 py-4 font-semibold">Kontak</th>
                 <th className="px-6 py-4 font-semibold">Status</th>
@@ -254,7 +267,9 @@ export const UserManagementView: React.FC = () => {
                       </div>
                     </td>
                     <td className="px-6 py-4 text-slate-600">{user.username}</td>
-                    <td className="px-6 py-4 text-slate-600">{user.password ?? '-'}</td>
+                    <td className="px-6 py-4 text-slate-600 font-mono">
+                      {user.password ? (showTablePasswords ? user.password : '••••••••') : '-'}
+                    </td>
                     <td className="px-6 py-4 text-slate-600">{getCompanyName(user.companyId)}</td>
                     <td className="px-6 py-4 text-slate-600">
                       {user.contact ? (
@@ -274,6 +289,7 @@ export const UserManagementView: React.FC = () => {
                         type="button"
                         onClick={() => {
                           setEditingUserId(user.id);
+                          setShowPassword(false);
                           setNewUser({
                             name: user.name,
                             username: user.username,
@@ -383,14 +399,24 @@ export const UserManagementView: React.FC = () => {
                     <label className="block text-sm font-medium text-slate-700 mb-1">
                       Password {editingUserId && <span className="text-slate-400 font-normal">(Kosongkan jika tidak diubah)</span>}
                     </label>
-                    <input
-                      required={!editingUserId}
-                      type="password"
-                      value={newUser.password}
-                      onChange={e => setNewUser({ ...newUser, password: e.target.value })}
-                      className="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
-                      placeholder={editingUserId ? "••••••••" : ""}
-                    />
+                    <div className="relative">
+                      <input
+                        required={!editingUserId}
+                        type={showPassword ? 'text' : 'password'}
+                        value={newUser.password}
+                        onChange={e => setNewUser({ ...newUser, password: e.target.value })}
+                        className="w-full p-2.5 pr-10 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                        placeholder={editingUserId ? "••••••••" : ""}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(v => !v)}
+                        className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 transition-colors"
+                        title={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
+                      >
+                        {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                      </button>
+                    </div>
                   </div>
                 </div>
 

@@ -20,13 +20,16 @@ const tenantWhere = (req: AuthRequest) => {
 router.get('/all-data', async (req: AuthRequest, res) => {
   try {
     const where = tenantWhere(req);
+    const role = String(req.user?.role ?? '').toUpperCase();
+    const canViewLogs = role === 'SUPERADMIN' || role === 'ADMIN' || role === 'PENGAWAS';
     const [
       goods, goodsTransactions,
       equipment, equipmentLogs,
       vehicles, vehicleLogs, vehicleNeeds,
       technicians,
       companies,
-      allUsers
+      allUsers,
+      activityLogs
     ] = await Promise.all([
       prisma.goodsItem.findMany({ where }),
       prisma.goodsTransaction.findMany({ where, orderBy: { date: 'desc' } }),
@@ -40,6 +43,9 @@ router.get('/all-data', async (req: AuthRequest, res) => {
       isRole(req.user?.role, 'superadmin')
         ? prisma.user.findMany({ orderBy: { name: 'asc' } })
         : prisma.user.findMany({ where: { companyId: req.user?.companyId }, orderBy: { name: 'asc' } }),
+      canViewLogs
+        ? prisma.activityLog.findMany({ where, orderBy: { date: 'desc' }, take: 500 })
+        : Promise.resolve([]),
     ]);
 
     // Superadmin is the system manager, not a managed account: exclude it from the account list.
@@ -51,7 +57,8 @@ router.get('/all-data', async (req: AuthRequest, res) => {
       vehicles, vehicleLogs, vehicleNeeds,
       technicians,
       companies,
-      users
+      users,
+      activityLogs,
     });
   } catch (error) {
     console.error('Error fetching dashboard data:', error);

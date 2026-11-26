@@ -535,10 +535,6 @@ export type GoodsTransactionUncheckedUpdateManyWithoutItemNestedInput = {
   deleteMany?: Prisma.GoodsTransactionScalarWhereInput | Prisma.GoodsTransactionScalarWhereInput[]
 }
 
-export type DateTimeFieldUpdateOperationsInput = {
-  set?: Date | string
-}
-
 export type GoodsTransactionCreateWithoutCompanyInput = {
   id?: string
   adminId: string

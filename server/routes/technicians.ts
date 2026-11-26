@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { prisma } from '../lib/prisma.js';
 import { authenticateToken, requireWriteAccess, AuthRequest } from '../middleware/auth.js';
 import { normalizeBody, isRole } from '../../src/utils/text.js';
+import { logActivity } from '../lib/activityLog.js';
 
 const router = Router();
 router.use(authenticateToken);
@@ -47,6 +48,13 @@ router.post('/', requireWriteAccess, async (req: AuthRequest, res) => {
         phone: phone || '',
       },
     });
+    await logActivity({
+      req,
+      action: 'CREATE',
+      entity: 'TECHNICIAN',
+      companyId: tech.companyId,
+      description: `Menambahkan teknisi "${tech.name}"${tech.role ? ` (${tech.role})` : ''}`,
+    });
     res.status(201).json(tech);
   } catch (error) {
     console.error('Error creating technician:', error);
@@ -62,6 +70,13 @@ router.delete('/:id', requireWriteAccess, async (req: AuthRequest, res) => {
       return;
     }
     await prisma.technician.delete({ where: { id: req.params.id } });
+    await logActivity({
+      req,
+      action: 'DELETE',
+      entity: 'TECHNICIAN',
+      companyId: item.companyId,
+      description: `Menghapus teknisi "${item.name}"`,
+    });
     res.json({ success: true });
   } catch (error) {
     console.error('Error deleting technician:', error);

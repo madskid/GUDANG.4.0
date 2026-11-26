@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { prisma } from '../lib/prisma.js';
 import { authenticateToken, requireWriteAccess, AuthRequest } from '../middleware/auth.js';
 import { normalizeBody, isRole } from '../../src/utils/text.js';
+import { logActivity } from '../lib/activityLog.js';
 
 const router = Router();
 router.use(authenticateToken);
@@ -50,6 +51,13 @@ router.post('/', requireWriteAccess, async (req: AuthRequest, res) => {
         unit,
       },
     });
+    await logActivity({
+      req,
+      action: 'CREATE',
+      entity: 'GOODS',
+      companyId: item.companyId,
+      description: `Menambahkan barang "${item.name}" (${item.stock} ${item.unit})`,
+    });
     res.status(201).json(item);
   } catch (error) {
     console.error('Error creating goods item:', error);
@@ -65,6 +73,13 @@ router.delete('/:id', requireWriteAccess, async (req: AuthRequest, res) => {
       return;
     }
     await prisma.goodsItem.delete({ where: { id: req.params.id } });
+    await logActivity({
+      req,
+      action: 'DELETE',
+      entity: 'GOODS',
+      companyId: item.companyId,
+      description: `Menghapus barang "${item.name}"`,
+    });
     res.json({ success: true });
   } catch (error) {
     console.error('Error deleting goods item:', error);
@@ -120,6 +135,14 @@ router.post('/transactions', requireWriteAccess, async (req: AuthRequest, res) =
           pic,
         },
       });
+    });
+    const goodsName = await prisma.goodsItem.findUnique({ where: { id: itemId }, select: { name: true, unit: true } });
+    await logActivity({
+      req,
+      action: 'CREATE',
+      entity: 'TRANSACTION',
+      companyId: result.companyId,
+      description: `Mencatat transaksi ${type === 'IN' ? 'masuk' : 'keluar'} ${qty} ${goodsName?.unit ?? ''} untuk barang "${goodsName?.name ?? itemId}"`,
     });
     res.status(201).json(result);
   } catch (error: any) {

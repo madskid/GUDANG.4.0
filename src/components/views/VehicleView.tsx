@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useAppContext } from '../../store';
-import { Plus, Car, Fuel, Wrench, CheckCircle, Navigation, MapPin, AlertTriangle, Trash2 } from 'lucide-react';
+import { Plus, Car, Fuel, Wrench, CheckCircle, Navigation, MapPin, AlertTriangle, Trash2, ArrowUp, ArrowDown } from 'lucide-react';
 import { VehicleNeedType } from '../../types';
 import { motion } from 'motion/react';
 import { ConfirmDeleteModal } from '../ConfirmDeleteModal';
+import { TimeFilter, matchesTimeFilter, TimeFilterValue } from '../TimeFilter';
+import { FilterSelect } from '../FilterSelect';
 
 export const VehicleView: React.FC = () => {
   const { 
@@ -28,6 +30,36 @@ export const VehicleView: React.FC = () => {
   const [tripForm, setTripForm] = useState({ driver: '', purpose: '', startOdometer: '' });
   const [needForm, setNeedForm] = useState({ type: 'BBM' as VehicleNeedType, description: '', cost: 0, pic: '' });
   const [finishForm, setFinishForm] = useState({ endOdometer: '' });
+
+  const [tripSortBy, setTripSortBy] = useState<'date' | 'vehicle' | 'driver'>('date');
+  const [tripSortOrder, setTripSortOrder] = useState<'asc' | 'desc'>('desc');
+  const [tripTimeFilter, setTripTimeFilter] = useState<TimeFilterValue>({ mode: 'all' });
+
+  const [needSortBy, setNeedSortBy] = useState<'date' | 'vehicle' | 'pic'>('date');
+  const [needSortOrder, setNeedSortOrder] = useState<'asc' | 'desc'>('desc');
+  const [needTimeFilter, setNeedTimeFilter] = useState<TimeFilterValue>({ mode: 'all' });
+
+  const [tripFilterVehicleId, setTripFilterVehicleId] = useState('');
+  const [tripFilterDriver, setTripFilterDriver] = useState('');
+  const [needFilterVehicleId, setNeedFilterVehicleId] = useState('');
+  const [needFilterPic, setNeedFilterPic] = useState('');
+
+  const vehicleOptions = useMemo(
+    () => vehicles.map(v => ({ value: v.id, label: v.name })).sort((a, b) => a.label.localeCompare(b.label)),
+    [vehicles]
+  );
+  const driverOptions = useMemo(
+    () => Array.from(new Set(vehicleLogs.map(l => l.driver).filter((d): d is string => !!d)))
+      .sort((a, b) => a.localeCompare(b))
+      .map(d => ({ value: d, label: d })),
+    [vehicleLogs]
+  );
+  const needPicOptions = useMemo(
+    () => Array.from(new Set(vehicleNeeds.map(n => n.pic).filter((p): p is string => !!p)))
+      .sort((a, b) => a.localeCompare(b))
+      .map(p => ({ value: p, label: p })),
+    [vehicleNeeds]
+  );
 
   const handleAddVehicle = (e: React.FormEvent) => {
     e.preventDefault();
@@ -88,6 +120,64 @@ export const VehicleView: React.FC = () => {
     return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(angka);
   };
 
+  const sortedTrips = useMemo(() => {
+    return [...vehicleLogs]
+      .filter(log => matchesTimeFilter(log.startDate, tripTimeFilter))
+      .filter(log => !tripFilterVehicleId || log.vehicleId === tripFilterVehicleId)
+      .filter(log => !tripFilterDriver || log.driver === tripFilterDriver)
+      .sort((a, b) => {
+        let comparison = 0;
+        if (tripSortBy === 'date') {
+          comparison = new Date(a.startDate).getTime() - new Date(b.startDate).getTime();
+        } else if (tripSortBy === 'vehicle') {
+          const nameA = vehicles.find(v => v.id === a.vehicleId)?.name || '';
+          const nameB = vehicles.find(v => v.id === b.vehicleId)?.name || '';
+          comparison = nameA.localeCompare(nameB);
+        } else if (tripSortBy === 'driver') {
+          comparison = (a.driver || '').localeCompare(b.driver || '');
+        }
+        return tripSortOrder === 'desc' ? -comparison : comparison;
+      });
+  }, [vehicleLogs, tripSortBy, tripSortOrder, vehicles, tripTimeFilter, tripFilterVehicleId, tripFilterDriver]);
+
+  const handleTripSort = (field: 'date' | 'vehicle' | 'driver') => {
+    if (tripSortBy === field) {
+      setTripSortOrder(tripSortOrder === 'asc' ? 'desc' : 'asc');
+    } else {
+      setTripSortBy(field);
+      setTripSortOrder('asc');
+    }
+  };
+
+  const sortedNeeds = useMemo(() => {
+    return [...vehicleNeeds]
+      .filter(need => matchesTimeFilter(need.date, needTimeFilter))
+      .filter(need => !needFilterVehicleId || need.vehicleId === needFilterVehicleId)
+      .filter(need => !needFilterPic || need.pic === needFilterPic)
+      .sort((a, b) => {
+        let comparison = 0;
+        if (needSortBy === 'date') {
+          comparison = new Date(a.date).getTime() - new Date(b.date).getTime();
+        } else if (needSortBy === 'vehicle') {
+          const nameA = vehicles.find(v => v.id === a.vehicleId)?.name || '';
+          const nameB = vehicles.find(v => v.id === b.vehicleId)?.name || '';
+          comparison = nameA.localeCompare(nameB);
+        } else if (needSortBy === 'pic') {
+          comparison = (a.pic || '').localeCompare(b.pic || '');
+        }
+        return needSortOrder === 'desc' ? -comparison : comparison;
+      });
+  }, [vehicleNeeds, needSortBy, needSortOrder, vehicles, needTimeFilter, needFilterVehicleId, needFilterPic]);
+
+  const handleNeedSort = (field: 'date' | 'vehicle' | 'pic') => {
+    if (needSortBy === field) {
+      setNeedSortOrder(needSortOrder === 'asc' ? 'desc' : 'asc');
+    } else {
+      setNeedSortBy(field);
+      setNeedSortOrder('asc');
+    }
+  };
+
   return (
     <div className="p-6 max-w-6xl mx-auto space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -103,7 +193,8 @@ export const VehicleView: React.FC = () => {
         )}
       </div>
 
-      <div className="flex border-b border-slate-200 overflow-x-auto hide-scrollbar">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200">
+        <div className="flex overflow-x-auto hide-scrollbar">
         <button
           className={`whitespace-nowrap px-6 py-3 font-medium text-sm transition-colors relative ${activeTab === 'daftar' ? 'text-amber-600' : 'text-slate-500 hover:text-slate-700'}`}
           onClick={() => setActiveTab('daftar')}
@@ -125,6 +216,45 @@ export const VehicleView: React.FC = () => {
           Catatan Kebutuhan
           {activeTab === 'kebutuhan' && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-amber-600" />}
         </button>
+        </div>
+        {activeTab === 'perjalanan' && (
+          <div className="w-full md:w-auto pb-2 flex flex-wrap items-center gap-2">
+            <FilterSelect
+              value={tripFilterVehicleId}
+              onChange={setTripFilterVehicleId}
+              options={vehicleOptions}
+              placeholder="Semua Kendaraan"
+              className="w-full sm:w-44"
+            />
+            <FilterSelect
+              value={tripFilterDriver}
+              onChange={setTripFilterDriver}
+              options={driverOptions}
+              placeholder="Semua Penanggung Jawab"
+              className="w-full sm:w-52"
+            />
+            <TimeFilter value={tripTimeFilter} onChange={setTripTimeFilter} accent="amber" />
+          </div>
+        )}
+        {activeTab === 'kebutuhan' && (
+          <div className="w-full md:w-auto pb-2 flex flex-wrap items-center gap-2">
+            <FilterSelect
+              value={needFilterVehicleId}
+              onChange={setNeedFilterVehicleId}
+              options={vehicleOptions}
+              placeholder="Semua Kendaraan"
+              className="w-full sm:w-44"
+            />
+            <FilterSelect
+              value={needFilterPic}
+              onChange={setNeedFilterPic}
+              options={needPicOptions}
+              placeholder="Semua Penanggung Jawab"
+              className="w-full sm:w-52"
+            />
+            <TimeFilter value={needTimeFilter} onChange={setNeedTimeFilter} accent="amber" />
+          </div>
+        )}
       </div>
 
       {activeTab === 'daftar' && (
@@ -267,18 +397,33 @@ export const VehicleView: React.FC = () => {
             <table className="w-full text-left border-collapse whitespace-nowrap">
               <thead>
                 <tr className="bg-slate-50 text-slate-600 border-b border-slate-200">
-                  <th className="p-4 font-semibold text-sm">Kendaraan</th>
-                  <th className="p-4 font-semibold text-sm">Supir / Teknisi</th>
+                  <th className="p-4 font-semibold text-sm cursor-pointer select-none hover:bg-slate-100 transition-colors" onClick={() => handleTripSort('vehicle')}>
+                    <div className="flex items-center space-x-1">
+                      <span>Kendaraan</span>
+                      {tripSortBy === 'vehicle' && (tripSortOrder === 'asc' ? <ArrowUp size={14} /> : <ArrowDown size={14} />)}
+                    </div>
+                  </th>
+                  <th className="p-4 font-semibold text-sm cursor-pointer select-none hover:bg-slate-100 transition-colors" onClick={() => handleTripSort('driver')}>
+                    <div className="flex items-center space-x-1">
+                      <span>Supir / Teknisi</span>
+                      {tripSortBy === 'driver' && (tripSortOrder === 'asc' ? <ArrowUp size={14} /> : <ArrowDown size={14} />)}
+                    </div>
+                  </th>
                   <th className="p-4 font-semibold text-sm">Tujuan & Keperluan</th>
                   <th className="p-4 font-semibold text-sm">Odometer (Awal → Akhir)</th>
                   <th className="p-4 font-semibold text-sm">Jarak</th>
-                  <th className="p-4 font-semibold text-sm">Berangkat</th>
+                  <th className="p-4 font-semibold text-sm cursor-pointer select-none hover:bg-slate-100 transition-colors" onClick={() => handleTripSort('date')}>
+                    <div className="flex items-center space-x-1">
+                      <span>Berangkat</span>
+                      {tripSortBy === 'date' && (tripSortOrder === 'asc' ? <ArrowUp size={14} /> : <ArrowDown size={14} />)}
+                    </div>
+                  </th>
                   <th className="p-4 font-semibold text-sm">Kembali</th>
                   <th className="p-4 font-semibold text-sm">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {vehicleLogs.map(log => {
+                {sortedTrips.map(log => {
                   const vehicle = vehicles.find(v => v.id === log.vehicleId);
                   const distance = (log.endOdometer != null && log.startOdometer != null)
                     ? log.endOdometer - log.startOdometer
@@ -311,7 +456,7 @@ export const VehicleView: React.FC = () => {
                     </tr>
                   );
                 })}
-                {vehicleLogs.length === 0 && (
+                {sortedTrips.length === 0 && (
                   <tr><td colSpan={8} className="p-8 text-center text-slate-500">Belum ada riwayat perjalanan</td></tr>
                 )}
               </tbody>
@@ -326,16 +471,31 @@ export const VehicleView: React.FC = () => {
             <table className="w-full text-left border-collapse whitespace-nowrap">
               <thead>
                 <tr className="bg-slate-50 text-slate-600 border-b border-slate-200">
-                  <th className="p-4 font-semibold text-sm">Tanggal</th>
-                  <th className="p-4 font-semibold text-sm">Kendaraan</th>
+                  <th className="p-4 font-semibold text-sm cursor-pointer select-none hover:bg-slate-100 transition-colors" onClick={() => handleNeedSort('date')}>
+                    <div className="flex items-center space-x-1">
+                      <span>Tanggal</span>
+                      {needSortBy === 'date' && (needSortOrder === 'asc' ? <ArrowUp size={14} /> : <ArrowDown size={14} />)}
+                    </div>
+                  </th>
+                  <th className="p-4 font-semibold text-sm cursor-pointer select-none hover:bg-slate-100 transition-colors" onClick={() => handleNeedSort('vehicle')}>
+                    <div className="flex items-center space-x-1">
+                      <span>Kendaraan</span>
+                      {needSortBy === 'vehicle' && (needSortOrder === 'asc' ? <ArrowUp size={14} /> : <ArrowDown size={14} />)}
+                    </div>
+                  </th>
                   <th className="p-4 font-semibold text-sm">Jenis Kebutuhan</th>
                   <th className="p-4 font-semibold text-sm">Keterangan</th>
-                  <th className="p-4 font-semibold text-sm">Teknisi / Penanggung Jawab</th>
+                  <th className="p-4 font-semibold text-sm cursor-pointer select-none hover:bg-slate-100 transition-colors" onClick={() => handleNeedSort('pic')}>
+                    <div className="flex items-center space-x-1">
+                      <span>Teknisi / Penanggung Jawab</span>
+                      {needSortBy === 'pic' && (needSortOrder === 'asc' ? <ArrowUp size={14} /> : <ArrowDown size={14} />)}
+                    </div>
+                  </th>
                   <th className="p-4 font-semibold text-sm text-right">Biaya</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {vehicleNeeds.map(need => {
+                {sortedNeeds.map(need => {
                   const vehicle = vehicles.find(v => v.id === need.vehicleId);
                   return (
                     <tr key={need.id} className="hover:bg-slate-50 transition-colors">
@@ -358,7 +518,7 @@ export const VehicleView: React.FC = () => {
                     </tr>
                   );
                 })}
-                {vehicleNeeds.length === 0 && (
+                {sortedNeeds.length === 0 && (
                   <tr><td colSpan={6} className="p-8 text-center text-slate-500">Belum ada catatan kebutuhan</td></tr>
                 )}
               </tbody>

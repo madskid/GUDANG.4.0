@@ -3,7 +3,7 @@ import {
   GoodsItem, GoodsTransaction, 
   EquipmentItem, EquipmentLog, 
   VehicleItem, VehicleLog, VehicleNeed,
-  Technician, User, Company
+  Technician, User, Company, ActivityLog
 } from './types';
 import { 
   apiLogin, apiFetchDashboard, apiGoods, apiGoodsTransactions, apiEquipment, 
@@ -22,6 +22,7 @@ interface AppState {
   vehicleLogs: VehicleLog[];
   vehicleNeeds: VehicleNeed[];
   technicians: Technician[];
+  activityLogs: ActivityLog[];
   loading: boolean;
   // Branch being monitored (used by pengawas to switch branches)
   selectedBranchId: string;
@@ -97,6 +98,7 @@ const getInitialState = (): AppState => {
     vehicleLogs: [],
     vehicleNeeds: [],
     technicians: [],
+    activityLogs: [],
     loading: false,
     selectedBranchId: storedUser ? (JSON.parse(storedUser)?.companyId ?? '') : '',
     navHistory: storedHistory ? JSON.parse(storedHistory) : ['dashboard'],
@@ -182,6 +184,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       vehicleLogs: [],
       vehicleNeeds: [],
       technicians: [],
+      activityLogs: [],
       loading: false,
       selectedBranchId: '',
       navHistory: ['dashboard'],

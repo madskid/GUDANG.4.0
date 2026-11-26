@@ -20,6 +20,7 @@ RUN npm run build
 # Stage 2: Production image
 FROM node:22-alpine AS runner
 WORKDIR /app
+ENV NODE_ENV=production
 
 # Install runtime dependencies for better-sqlite3
 RUN apk add --no-cache libstdc++
@@ -31,9 +32,12 @@ RUN npm ci --omit=dev
 # Copy built assets and generated Prisma
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/prisma ./prisma
-COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
 COPY --from=builder /app/server ./server
+COPY --from=builder /app/src/utils ./src/utils
 COPY --from=builder /app/node_modules/better-sqlite3 ./node_modules/better-sqlite3
+
+# Ensure the SQLite database directory exists
+RUN mkdir -p database
 
 # Expose port
 EXPOSE 3008

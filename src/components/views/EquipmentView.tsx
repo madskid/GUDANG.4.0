@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useAppContext } from '../../store';
-import { Plus, PenTool, CheckCircle, AlertTriangle, XCircle, UserCheck, ArrowRightLeft, Trash2 } from 'lucide-react';
+import { Plus, PenTool, CheckCircle, AlertTriangle, XCircle, UserCheck, ArrowRightLeft, Trash2, ArrowUp, ArrowDown } from 'lucide-react';
 import { EquipmentCondition } from '../../types';
 import { motion } from 'motion/react';
 import { ConfirmDeleteModal } from '../ConfirmDeleteModal';
+import { TimeFilter, matchesTimeFilter, TimeFilterValue } from '../TimeFilter';
+import { FilterSelect } from '../FilterSelect';
 
 export const EquipmentView: React.FC = () => {
   const { equipment, equipmentLogs, technicians, addEquipmentItem, addEquipmentLog, updateEquipmentCondition, removeEquipmentItem, currentUser } = useAppContext();
@@ -15,6 +17,22 @@ export const EquipmentView: React.FC = () => {
   const [selectedEqId, setSelectedEqId] = useState('');
   const [itemToDelete, setItemToDelete] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [sortBy, setSortBy] = useState<'date' | 'equipment' | 'user'>('date');
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
+  const [timeFilter, setTimeFilter] = useState<TimeFilterValue>({ mode: 'all' });
+  const [filterEquipmentId, setFilterEquipmentId] = useState('');
+  const [filterUser, setFilterUser] = useState('');
+
+  const equipmentOptions = useMemo(
+    () => equipment.map(e => ({ value: e.id, label: e.name })).sort((a, b) => a.label.localeCompare(b.label)),
+    [equipment]
+  );
+  const userOptions = useMemo(
+    () => Array.from(new Set(equipmentLogs.map(log => log.user).filter((u): u is string => !!u)))
+      .sort((a, b) => a.localeCompare(b))
+      .map(u => ({ value: u, label: u })),
+    [equipmentLogs]
+  );
   
   const [newItem, setNewItem] = useState({ name: '', condition: 'Baik' as EquipmentCondition });
   const [logForm, setLogForm] = useState({ action: 'PINJAM' as 'PINJAM' | 'KEMBALI', user: '', condition: 'Baik' as EquipmentCondition, notes: '' });
@@ -81,6 +99,35 @@ export const EquipmentView: React.FC = () => {
     item.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
+  const sortedLogs = useMemo(() => {
+    return [...equipmentLogs]
+      .filter(log => matchesTimeFilter(log.date, timeFilter))
+      .filter(log => !filterEquipmentId || log.equipmentId === filterEquipmentId)
+      .filter(log => !filterUser || log.user === filterUser)
+      .sort((a, b) => {
+        let comparison = 0;
+        if (sortBy === 'date') {
+          comparison = new Date(a.date).getTime() - new Date(b.date).getTime();
+        } else if (sortBy === 'equipment') {
+          const nameA = equipment.find(e => e.id === a.equipmentId)?.name || '';
+          const nameB = equipment.find(e => e.id === b.equipmentId)?.name || '';
+          comparison = nameA.localeCompare(nameB);
+        } else if (sortBy === 'user') {
+          comparison = (a.user || '').localeCompare(b.user || '');
+        }
+        return sortOrder === 'desc' ? -comparison : comparison;
+      });
+  }, [equipmentLogs, sortBy, sortOrder, equipment, timeFilter, filterEquipmentId, filterUser]);
+
+  const handleSort = (field: 'date' | 'equipment' | 'user') => {
+    if (sortBy === field) {
+      setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
+    } else {
+      setSortBy(field);
+      setSortOrder('asc');
+    }
+  };
+
   return (
     <div className="p-6 max-w-6xl mx-auto space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -122,6 +169,25 @@ export const EquipmentView: React.FC = () => {
               onChange={e => setSearchQuery(e.target.value)}
               className="px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none text-sm w-full md:w-64"
             />
+          </div>
+        )}
+        {activeTab === 'riwayat' && (
+          <div className="w-full md:w-auto pb-2 flex flex-wrap items-center gap-2">
+            <FilterSelect
+              value={filterEquipmentId}
+              onChange={setFilterEquipmentId}
+              options={equipmentOptions}
+              placeholder="Semua Alat"
+              className="w-full sm:w-44"
+            />
+            <FilterSelect
+              value={filterUser}
+              onChange={setFilterUser}
+              options={userOptions}
+              placeholder="Semua Penanggung Jawab"
+              className="w-full sm:w-52"
+            />
+            <TimeFilter value={timeFilter} onChange={setTimeFilter} accent="indigo" />
           </div>
         )}
       </div>
@@ -208,16 +274,31 @@ export const EquipmentView: React.FC = () => {
             <table className="w-full text-left border-collapse whitespace-nowrap">
               <thead>
               <tr className="bg-slate-50 text-slate-600 border-b border-slate-200">
-                <th className="p-4 font-semibold text-sm">Waktu</th>
-                <th className="p-4 font-semibold text-sm">Alat</th>
+                <th className="p-4 font-semibold text-sm cursor-pointer select-none hover:bg-slate-100 transition-colors" onClick={() => handleSort('date')}>
+                  <div className="flex items-center space-x-1">
+                    <span>Waktu</span>
+                    {sortBy === 'date' && (sortOrder === 'asc' ? <ArrowUp size={14} /> : <ArrowDown size={14} />)}
+                  </div>
+                </th>
+                <th className="p-4 font-semibold text-sm cursor-pointer select-none hover:bg-slate-100 transition-colors" onClick={() => handleSort('equipment')}>
+                  <div className="flex items-center space-x-1">
+                    <span>Alat</span>
+                    {sortBy === 'equipment' && (sortOrder === 'asc' ? <ArrowUp size={14} /> : <ArrowDown size={14} />)}
+                  </div>
+                </th>
                 <th className="p-4 font-semibold text-sm">Aksi</th>
-                <th className="p-4 font-semibold text-sm">Teknisi / Pengguna</th>
+                <th className="p-4 font-semibold text-sm cursor-pointer select-none hover:bg-slate-100 transition-colors" onClick={() => handleSort('user')}>
+                  <div className="flex items-center space-x-1">
+                    <span>Teknisi / Pengguna</span>
+                    {sortBy === 'user' && (sortOrder === 'asc' ? <ArrowUp size={14} /> : <ArrowDown size={14} />)}
+                  </div>
+                </th>
                 <th className="p-4 font-semibold text-sm">Kondisi Laporan</th>
                 <th className="p-4 font-semibold text-sm">Catatan</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {equipmentLogs.map(log => {
+              {sortedLogs.map(log => {
                 const eq = equipment.find(e => e.id === log.equipmentId);
                 return (
                   <tr key={log.id} className="hover:bg-slate-50 transition-colors">
@@ -241,7 +322,7 @@ export const EquipmentView: React.FC = () => {
                   </tr>
                 );
               })}
-              {equipmentLogs.length === 0 && (
+              {sortedLogs.length === 0 && (
                 <tr><td colSpan={6} className="p-8 text-center text-slate-500">Belum ada riwayat penggunaan alat</td></tr>
               )}
             </tbody>

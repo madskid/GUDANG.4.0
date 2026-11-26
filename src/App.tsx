@@ -7,6 +7,7 @@ import { VehicleView } from './components/views/VehicleView';
 import { TechnicianView } from './components/views/TechnicianView';
 import { ExportView } from './components/views/ExportView';
 import { UserManagementView } from './components/views/UserManagementView';
+import { ActivityLogView } from './components/views/ActivityLogView';
 import { LoginView } from './components/views/LoginView';
 import { BackButton } from './components/BackButton';
 import { AppProvider, useAppContext } from './store';
@@ -61,6 +62,7 @@ function Dashboard() {
           {activeTab === 'technicians' && <TechnicianView />}
           {activeTab === 'export' && <ExportView />}
           {activeTab === 'users' && <UserManagementView />}
+          {activeTab === 'activity-logs' && <ActivityLogView />}
         </div>
       </main>
     </div>

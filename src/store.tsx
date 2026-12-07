@@ -1,12 +1,12 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { 
-  GoodsItem, GoodsTransaction, 
+  GoodsItem, GoodsTransaction,
   EquipmentItem, EquipmentLog, 
   VehicleItem, VehicleLog, VehicleNeed,
   Technician, User, Company, ActivityLog
 } from './types';
 import { 
-  apiLogin, apiFetchDashboard, apiGoods, apiGoodsTransactions, apiEquipment, 
+  apiLogin, apiFetchDashboard, apiGoods, apiGoodsTransactions, apiGoodsVariants, apiEquipment, 
   apiVehicles, apiTechnicians, apiCompanies, apiUsers, apiLogout 
 } from './api/client';
 
@@ -43,8 +43,12 @@ interface AppContextType extends AppState {
   
   // Goods Actions
   addGoodsItem: (item: Omit<GoodsItem, 'id' | 'adminId' | 'companyId'>) => Promise<void>;
+  updateGoodsItem: (id: string, updates: Partial<Omit<GoodsItem, 'id' | 'adminId' | 'companyId'>>) => Promise<void>;
   removeGoodsItem: (id: string) => Promise<void>;
   addGoodsTransaction: (transaction: Omit<GoodsTransaction, 'id' | 'date' | 'adminId' | 'companyId'>) => Promise<void>;
+  addGoodsVariant: (itemId: string, variant: { brand: string; typeSeries: string }) => Promise<void>;
+  updateGoodsVariant: (variantId: string, updates: Partial<{ brand: string; typeSeries: string }>) => Promise<void>;
+  removeGoodsVariant: (variantId: string) => Promise<void>;
   
   // Equipment Actions
   addEquipmentItem: (item: Omit<EquipmentItem, 'id' | 'status' | 'currentUser' | 'adminId' | 'companyId'>) => Promise<void>;
@@ -233,12 +237,28 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     await apiGoods.create(item);
     await refreshData();
   };
+  const updateGoodsItem = async (id: string, updates: any) => {
+    await apiGoods.update(id, updates);
+    await refreshData();
+  };
   const removeGoodsItem = async (id: string) => {
     await apiGoods.delete(id);
     await refreshData();
   };
   const addGoodsTransaction = async (tx: any) => {
     await apiGoodsTransactions.create(tx);
+    await refreshData();
+  };
+  const addGoodsVariant = async (itemId: string, variant: any) => {
+    await apiGoodsVariants.create(itemId, variant);
+    await refreshData();
+  };
+  const updateGoodsVariant = async (variantId: string, updates: any) => {
+    await apiGoodsVariants.update(variantId, updates);
+    await refreshData();
+  };
+  const removeGoodsVariant = async (variantId: string) => {
+    await apiGoodsVariants.delete(variantId);
     await refreshData();
   };
 
@@ -341,7 +361,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       ...state,
       login, logout, refreshData,
       navigateTo, goBack, canGoBack,
-      addGoodsItem, removeGoodsItem, addGoodsTransaction,
+      addGoodsItem, updateGoodsItem, removeGoodsItem, addGoodsTransaction,
+      addGoodsVariant, updateGoodsVariant, removeGoodsVariant,
       addEquipmentItem, removeEquipmentItem, addEquipmentLog, updateEquipmentCondition,
       addVehicleItem, removeVehicleItem, addVehicleLog, finishVehicleTrip, addVehicleNeed, updateVehicleStatus,
       addTechnician, removeTechnician,

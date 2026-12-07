@@ -44,6 +44,7 @@ export type GoodsTransactionMinAggregateOutputType = {
   date: Date | null
   notes: string | null
   pic: string | null
+  variantId: string | null
 }
 
 export type GoodsTransactionMaxAggregateOutputType = {
@@ -56,6 +57,7 @@ export type GoodsTransactionMaxAggregateOutputType = {
   date: Date | null
   notes: string | null
   pic: string | null
+  variantId: string | null
 }
 
 export type GoodsTransactionCountAggregateOutputType = {
@@ -68,6 +70,7 @@ export type GoodsTransactionCountAggregateOutputType = {
   date: number
   notes: number
   pic: number
+  variantId: number
   _all: number
 }
 
@@ -90,6 +93,7 @@ export type GoodsTransactionMinAggregateInputType = {
   date?: true
   notes?: true
   pic?: true
+  variantId?: true
 }
 
 export type GoodsTransactionMaxAggregateInputType = {
@@ -102,6 +106,7 @@ export type GoodsTransactionMaxAggregateInputType = {
   date?: true
   notes?: true
   pic?: true
+  variantId?: true
 }
 
 export type GoodsTransactionCountAggregateInputType = {
@@ -114,6 +119,7 @@ export type GoodsTransactionCountAggregateInputType = {
   date?: true
   notes?: true
   pic?: true
+  variantId?: true
   _all?: true
 }
 
@@ -213,6 +219,7 @@ export type GoodsTransactionGroupByOutputType = {
   date: Date
   notes: string
   pic: string | null
+  variantId: string | null
   _count: GoodsTransactionCountAggregateOutputType | null
   _avg: GoodsTransactionAvgAggregateOutputType | null
   _sum: GoodsTransactionSumAggregateOutputType | null
@@ -248,7 +255,9 @@ export type GoodsTransactionWhereInput = {
   date?: Prisma.DateTimeFilter<"GoodsTransaction"> | Date | string
   notes?: Prisma.StringFilter<"GoodsTransaction"> | string
   pic?: Prisma.StringNullableFilter<"GoodsTransaction"> | string | null
+  variantId?: Prisma.StringNullableFilter<"GoodsTransaction"> | string | null
   item?: Prisma.XOR<Prisma.GoodsItemScalarRelationFilter, Prisma.GoodsItemWhereInput>
+  variant?: Prisma.XOR<Prisma.GoodsVariantNullableScalarRelationFilter, Prisma.GoodsVariantWhereInput> | null
   company?: Prisma.XOR<Prisma.CompanyScalarRelationFilter, Prisma.CompanyWhereInput>
 }
 
@@ -262,7 +271,9 @@ export type GoodsTransactionOrderByWithRelationInput = {
   date?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   pic?: Prisma.SortOrderInput | Prisma.SortOrder
+  variantId?: Prisma.SortOrderInput | Prisma.SortOrder
   item?: Prisma.GoodsItemOrderByWithRelationInput
+  variant?: Prisma.GoodsVariantOrderByWithRelationInput
   company?: Prisma.CompanyOrderByWithRelationInput
 }
 
@@ -279,7 +290,9 @@ export type GoodsTransactionWhereUniqueInput = Prisma.AtLeast<{
   date?: Prisma.DateTimeFilter<"GoodsTransaction"> | Date | string
   notes?: Prisma.StringFilter<"GoodsTransaction"> | string
   pic?: Prisma.StringNullableFilter<"GoodsTransaction"> | string | null
+  variantId?: Prisma.StringNullableFilter<"GoodsTransaction"> | string | null
   item?: Prisma.XOR<Prisma.GoodsItemScalarRelationFilter, Prisma.GoodsItemWhereInput>
+  variant?: Prisma.XOR<Prisma.GoodsVariantNullableScalarRelationFilter, Prisma.GoodsVariantWhereInput> | null
   company?: Prisma.XOR<Prisma.CompanyScalarRelationFilter, Prisma.CompanyWhereInput>
 }, "id">
 
@@ -293,6 +306,7 @@ export type GoodsTransactionOrderByWithAggregationInput = {
   date?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   pic?: Prisma.SortOrderInput | Prisma.SortOrder
+  variantId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.GoodsTransactionCountOrderByAggregateInput
   _avg?: Prisma.GoodsTransactionAvgOrderByAggregateInput
   _max?: Prisma.GoodsTransactionMaxOrderByAggregateInput
@@ -313,6 +327,7 @@ export type GoodsTransactionScalarWhereWithAggregatesInput = {
   date?: Prisma.DateTimeWithAggregatesFilter<"GoodsTransaction"> | Date | string
   notes?: Prisma.StringWithAggregatesFilter<"GoodsTransaction"> | string
   pic?: Prisma.StringNullableWithAggregatesFilter<"GoodsTransaction"> | string | null
+  variantId?: Prisma.StringNullableWithAggregatesFilter<"GoodsTransaction"> | string | null
 }
 
 export type GoodsTransactionCreateInput = {
@@ -324,6 +339,7 @@ export type GoodsTransactionCreateInput = {
   notes: string
   pic?: string | null
   item: Prisma.GoodsItemCreateNestedOneWithoutTransactionsInput
+  variant?: Prisma.GoodsVariantCreateNestedOneWithoutTransactionsInput
   company: Prisma.CompanyCreateNestedOneWithoutGoodsTransactionsInput
 }
 
@@ -337,6 +353,7 @@ export type GoodsTransactionUncheckedCreateInput = {
   date?: Date | string
   notes: string
   pic?: string | null
+  variantId?: string | null
 }
 
 export type GoodsTransactionUpdateInput = {
@@ -348,6 +365,7 @@ export type GoodsTransactionUpdateInput = {
   notes?: Prisma.StringFieldUpdateOperationsInput | string
   pic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   item?: Prisma.GoodsItemUpdateOneRequiredWithoutTransactionsNestedInput
+  variant?: Prisma.GoodsVariantUpdateOneWithoutTransactionsNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutGoodsTransactionsNestedInput
 }
 
@@ -361,6 +379,7 @@ export type GoodsTransactionUncheckedUpdateInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.StringFieldUpdateOperationsInput | string
   pic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type GoodsTransactionCreateManyInput = {
@@ -373,6 +392,7 @@ export type GoodsTransactionCreateManyInput = {
   date?: Date | string
   notes: string
   pic?: string | null
+  variantId?: string | null
 }
 
 export type GoodsTransactionUpdateManyMutationInput = {
@@ -395,6 +415,7 @@ export type GoodsTransactionUncheckedUpdateManyInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.StringFieldUpdateOperationsInput | string
   pic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type GoodsTransactionListRelationFilter = {
@@ -417,6 +438,7 @@ export type GoodsTransactionCountOrderByAggregateInput = {
   date?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   pic?: Prisma.SortOrder
+  variantId?: Prisma.SortOrder
 }
 
 export type GoodsTransactionAvgOrderByAggregateInput = {
@@ -433,6 +455,7 @@ export type GoodsTransactionMaxOrderByAggregateInput = {
   date?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   pic?: Prisma.SortOrder
+  variantId?: Prisma.SortOrder
 }
 
 export type GoodsTransactionMinOrderByAggregateInput = {
@@ -445,6 +468,7 @@ export type GoodsTransactionMinOrderByAggregateInput = {
   date?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   pic?: Prisma.SortOrder
+  variantId?: Prisma.SortOrder
 }
 
 export type GoodsTransactionSumOrderByAggregateInput = {
@@ -535,6 +559,48 @@ export type GoodsTransactionUncheckedUpdateManyWithoutItemNestedInput = {
   deleteMany?: Prisma.GoodsTransactionScalarWhereInput | Prisma.GoodsTransactionScalarWhereInput[]
 }
 
+export type GoodsTransactionCreateNestedManyWithoutVariantInput = {
+  create?: Prisma.XOR<Prisma.GoodsTransactionCreateWithoutVariantInput, Prisma.GoodsTransactionUncheckedCreateWithoutVariantInput> | Prisma.GoodsTransactionCreateWithoutVariantInput[] | Prisma.GoodsTransactionUncheckedCreateWithoutVariantInput[]
+  connectOrCreate?: Prisma.GoodsTransactionCreateOrConnectWithoutVariantInput | Prisma.GoodsTransactionCreateOrConnectWithoutVariantInput[]
+  createMany?: Prisma.GoodsTransactionCreateManyVariantInputEnvelope
+  connect?: Prisma.GoodsTransactionWhereUniqueInput | Prisma.GoodsTransactionWhereUniqueInput[]
+}
+
+export type GoodsTransactionUncheckedCreateNestedManyWithoutVariantInput = {
+  create?: Prisma.XOR<Prisma.GoodsTransactionCreateWithoutVariantInput, Prisma.GoodsTransactionUncheckedCreateWithoutVariantInput> | Prisma.GoodsTransactionCreateWithoutVariantInput[] | Prisma.GoodsTransactionUncheckedCreateWithoutVariantInput[]
+  connectOrCreate?: Prisma.GoodsTransactionCreateOrConnectWithoutVariantInput | Prisma.GoodsTransactionCreateOrConnectWithoutVariantInput[]
+  createMany?: Prisma.GoodsTransactionCreateManyVariantInputEnvelope
+  connect?: Prisma.GoodsTransactionWhereUniqueInput | Prisma.GoodsTransactionWhereUniqueInput[]
+}
+
+export type GoodsTransactionUpdateManyWithoutVariantNestedInput = {
+  create?: Prisma.XOR<Prisma.GoodsTransactionCreateWithoutVariantInput, Prisma.GoodsTransactionUncheckedCreateWithoutVariantInput> | Prisma.GoodsTransactionCreateWithoutVariantInput[] | Prisma.GoodsTransactionUncheckedCreateWithoutVariantInput[]
+  connectOrCreate?: Prisma.GoodsTransactionCreateOrConnectWithoutVariantInput | Prisma.GoodsTransactionCreateOrConnectWithoutVariantInput[]
+  upsert?: Prisma.GoodsTransactionUpsertWithWhereUniqueWithoutVariantInput | Prisma.GoodsTransactionUpsertWithWhereUniqueWithoutVariantInput[]
+  createMany?: Prisma.GoodsTransactionCreateManyVariantInputEnvelope
+  set?: Prisma.GoodsTransactionWhereUniqueInput | Prisma.GoodsTransactionWhereUniqueInput[]
+  disconnect?: Prisma.GoodsTransactionWhereUniqueInput | Prisma.GoodsTransactionWhereUniqueInput[]
+  delete?: Prisma.GoodsTransactionWhereUniqueInput | Prisma.GoodsTransactionWhereUniqueInput[]
+  connect?: Prisma.GoodsTransactionWhereUniqueInput | Prisma.GoodsTransactionWhereUniqueInput[]
+  update?: Prisma.GoodsTransactionUpdateWithWhereUniqueWithoutVariantInput | Prisma.GoodsTransactionUpdateWithWhereUniqueWithoutVariantInput[]
+  updateMany?: Prisma.GoodsTransactionUpdateManyWithWhereWithoutVariantInput | Prisma.GoodsTransactionUpdateManyWithWhereWithoutVariantInput[]
+  deleteMany?: Prisma.GoodsTransactionScalarWhereInput | Prisma.GoodsTransactionScalarWhereInput[]
+}
+
+export type GoodsTransactionUncheckedUpdateManyWithoutVariantNestedInput = {
+  create?: Prisma.XOR<Prisma.GoodsTransactionCreateWithoutVariantInput, Prisma.GoodsTransactionUncheckedCreateWithoutVariantInput> | Prisma.GoodsTransactionCreateWithoutVariantInput[] | Prisma.GoodsTransactionUncheckedCreateWithoutVariantInput[]
+  connectOrCreate?: Prisma.GoodsTransactionCreateOrConnectWithoutVariantInput | Prisma.GoodsTransactionCreateOrConnectWithoutVariantInput[]
+  upsert?: Prisma.GoodsTransactionUpsertWithWhereUniqueWithoutVariantInput | Prisma.GoodsTransactionUpsertWithWhereUniqueWithoutVariantInput[]
+  createMany?: Prisma.GoodsTransactionCreateManyVariantInputEnvelope
+  set?: Prisma.GoodsTransactionWhereUniqueInput | Prisma.GoodsTransactionWhereUniqueInput[]
+  disconnect?: Prisma.GoodsTransactionWhereUniqueInput | Prisma.GoodsTransactionWhereUniqueInput[]
+  delete?: Prisma.GoodsTransactionWhereUniqueInput | Prisma.GoodsTransactionWhereUniqueInput[]
+  connect?: Prisma.GoodsTransactionWhereUniqueInput | Prisma.GoodsTransactionWhereUniqueInput[]
+  update?: Prisma.GoodsTransactionUpdateWithWhereUniqueWithoutVariantInput | Prisma.GoodsTransactionUpdateWithWhereUniqueWithoutVariantInput[]
+  updateMany?: Prisma.GoodsTransactionUpdateManyWithWhereWithoutVariantInput | Prisma.GoodsTransactionUpdateManyWithWhereWithoutVariantInput[]
+  deleteMany?: Prisma.GoodsTransactionScalarWhereInput | Prisma.GoodsTransactionScalarWhereInput[]
+}
+
 export type GoodsTransactionCreateWithoutCompanyInput = {
   id?: string
   adminId: string
@@ -544,6 +610,7 @@ export type GoodsTransactionCreateWithoutCompanyInput = {
   notes: string
   pic?: string | null
   item: Prisma.GoodsItemCreateNestedOneWithoutTransactionsInput
+  variant?: Prisma.GoodsVariantCreateNestedOneWithoutTransactionsInput
 }
 
 export type GoodsTransactionUncheckedCreateWithoutCompanyInput = {
@@ -555,6 +622,7 @@ export type GoodsTransactionUncheckedCreateWithoutCompanyInput = {
   date?: Date | string
   notes: string
   pic?: string | null
+  variantId?: string | null
 }
 
 export type GoodsTransactionCreateOrConnectWithoutCompanyInput = {
@@ -595,6 +663,7 @@ export type GoodsTransactionScalarWhereInput = {
   date?: Prisma.DateTimeFilter<"GoodsTransaction"> | Date | string
   notes?: Prisma.StringFilter<"GoodsTransaction"> | string
   pic?: Prisma.StringNullableFilter<"GoodsTransaction"> | string | null
+  variantId?: Prisma.StringNullableFilter<"GoodsTransaction"> | string | null
 }
 
 export type GoodsTransactionCreateWithoutItemInput = {
@@ -605,6 +674,7 @@ export type GoodsTransactionCreateWithoutItemInput = {
   date?: Date | string
   notes: string
   pic?: string | null
+  variant?: Prisma.GoodsVariantCreateNestedOneWithoutTransactionsInput
   company: Prisma.CompanyCreateNestedOneWithoutGoodsTransactionsInput
 }
 
@@ -617,6 +687,7 @@ export type GoodsTransactionUncheckedCreateWithoutItemInput = {
   date?: Date | string
   notes: string
   pic?: string | null
+  variantId?: string | null
 }
 
 export type GoodsTransactionCreateOrConnectWithoutItemInput = {
@@ -644,6 +715,55 @@ export type GoodsTransactionUpdateManyWithWhereWithoutItemInput = {
   data: Prisma.XOR<Prisma.GoodsTransactionUpdateManyMutationInput, Prisma.GoodsTransactionUncheckedUpdateManyWithoutItemInput>
 }
 
+export type GoodsTransactionCreateWithoutVariantInput = {
+  id?: string
+  adminId: string
+  type: string
+  quantity: number
+  date?: Date | string
+  notes: string
+  pic?: string | null
+  item: Prisma.GoodsItemCreateNestedOneWithoutTransactionsInput
+  company: Prisma.CompanyCreateNestedOneWithoutGoodsTransactionsInput
+}
+
+export type GoodsTransactionUncheckedCreateWithoutVariantInput = {
+  id?: string
+  adminId: string
+  companyId: string
+  itemId: string
+  type: string
+  quantity: number
+  date?: Date | string
+  notes: string
+  pic?: string | null
+}
+
+export type GoodsTransactionCreateOrConnectWithoutVariantInput = {
+  where: Prisma.GoodsTransactionWhereUniqueInput
+  create: Prisma.XOR<Prisma.GoodsTransactionCreateWithoutVariantInput, Prisma.GoodsTransactionUncheckedCreateWithoutVariantInput>
+}
+
+export type GoodsTransactionCreateManyVariantInputEnvelope = {
+  data: Prisma.GoodsTransactionCreateManyVariantInput | Prisma.GoodsTransactionCreateManyVariantInput[]
+}
+
+export type GoodsTransactionUpsertWithWhereUniqueWithoutVariantInput = {
+  where: Prisma.GoodsTransactionWhereUniqueInput
+  update: Prisma.XOR<Prisma.GoodsTransactionUpdateWithoutVariantInput, Prisma.GoodsTransactionUncheckedUpdateWithoutVariantInput>
+  create: Prisma.XOR<Prisma.GoodsTransactionCreateWithoutVariantInput, Prisma.GoodsTransactionUncheckedCreateWithoutVariantInput>
+}
+
+export type GoodsTransactionUpdateWithWhereUniqueWithoutVariantInput = {
+  where: Prisma.GoodsTransactionWhereUniqueInput
+  data: Prisma.XOR<Prisma.GoodsTransactionUpdateWithoutVariantInput, Prisma.GoodsTransactionUncheckedUpdateWithoutVariantInput>
+}
+
+export type GoodsTransactionUpdateManyWithWhereWithoutVariantInput = {
+  where: Prisma.GoodsTransactionScalarWhereInput
+  data: Prisma.XOR<Prisma.GoodsTransactionUpdateManyMutationInput, Prisma.GoodsTransactionUncheckedUpdateManyWithoutVariantInput>
+}
+
 export type GoodsTransactionCreateManyCompanyInput = {
   id?: string
   adminId: string
@@ -653,6 +773,7 @@ export type GoodsTransactionCreateManyCompanyInput = {
   date?: Date | string
   notes: string
   pic?: string | null
+  variantId?: string | null
 }
 
 export type GoodsTransactionUpdateWithoutCompanyInput = {
@@ -664,6 +785,7 @@ export type GoodsTransactionUpdateWithoutCompanyInput = {
   notes?: Prisma.StringFieldUpdateOperationsInput | string
   pic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   item?: Prisma.GoodsItemUpdateOneRequiredWithoutTransactionsNestedInput
+  variant?: Prisma.GoodsVariantUpdateOneWithoutTransactionsNestedInput
 }
 
 export type GoodsTransactionUncheckedUpdateWithoutCompanyInput = {
@@ -675,6 +797,7 @@ export type GoodsTransactionUncheckedUpdateWithoutCompanyInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.StringFieldUpdateOperationsInput | string
   pic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type GoodsTransactionUncheckedUpdateManyWithoutCompanyInput = {
@@ -686,6 +809,7 @@ export type GoodsTransactionUncheckedUpdateManyWithoutCompanyInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.StringFieldUpdateOperationsInput | string
   pic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type GoodsTransactionCreateManyItemInput = {
@@ -697,6 +821,7 @@ export type GoodsTransactionCreateManyItemInput = {
   date?: Date | string
   notes: string
   pic?: string | null
+  variantId?: string | null
 }
 
 export type GoodsTransactionUpdateWithoutItemInput = {
@@ -707,6 +832,7 @@ export type GoodsTransactionUpdateWithoutItemInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.StringFieldUpdateOperationsInput | string
   pic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  variant?: Prisma.GoodsVariantUpdateOneWithoutTransactionsNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutGoodsTransactionsNestedInput
 }
 
@@ -719,12 +845,62 @@ export type GoodsTransactionUncheckedUpdateWithoutItemInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.StringFieldUpdateOperationsInput | string
   pic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type GoodsTransactionUncheckedUpdateManyWithoutItemInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   adminId?: Prisma.StringFieldUpdateOperationsInput | string
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.FloatFieldUpdateOperationsInput | number
+  date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notes?: Prisma.StringFieldUpdateOperationsInput | string
+  pic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type GoodsTransactionCreateManyVariantInput = {
+  id?: string
+  adminId: string
+  companyId: string
+  itemId: string
+  type: string
+  quantity: number
+  date?: Date | string
+  notes: string
+  pic?: string | null
+}
+
+export type GoodsTransactionUpdateWithoutVariantInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  adminId?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.FloatFieldUpdateOperationsInput | number
+  date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notes?: Prisma.StringFieldUpdateOperationsInput | string
+  pic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  item?: Prisma.GoodsItemUpdateOneRequiredWithoutTransactionsNestedInput
+  company?: Prisma.CompanyUpdateOneRequiredWithoutGoodsTransactionsNestedInput
+}
+
+export type GoodsTransactionUncheckedUpdateWithoutVariantInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  adminId?: Prisma.StringFieldUpdateOperationsInput | string
+  companyId?: Prisma.StringFieldUpdateOperationsInput | string
+  itemId?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.FloatFieldUpdateOperationsInput | number
+  date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notes?: Prisma.StringFieldUpdateOperationsInput | string
+  pic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type GoodsTransactionUncheckedUpdateManyWithoutVariantInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  adminId?: Prisma.StringFieldUpdateOperationsInput | string
+  companyId?: Prisma.StringFieldUpdateOperationsInput | string
+  itemId?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -744,7 +920,9 @@ export type GoodsTransactionSelect<ExtArgs extends runtime.Types.Extensions.Inte
   date?: boolean
   notes?: boolean
   pic?: boolean
+  variantId?: boolean
   item?: boolean | Prisma.GoodsItemDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.GoodsTransaction$variantArgs<ExtArgs>
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["goodsTransaction"]>
 
@@ -758,7 +936,9 @@ export type GoodsTransactionSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   date?: boolean
   notes?: boolean
   pic?: boolean
+  variantId?: boolean
   item?: boolean | Prisma.GoodsItemDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.GoodsTransaction$variantArgs<ExtArgs>
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["goodsTransaction"]>
 
@@ -772,7 +952,9 @@ export type GoodsTransactionSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   date?: boolean
   notes?: boolean
   pic?: boolean
+  variantId?: boolean
   item?: boolean | Prisma.GoodsItemDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.GoodsTransaction$variantArgs<ExtArgs>
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["goodsTransaction"]>
 
@@ -786,19 +968,23 @@ export type GoodsTransactionSelectScalar = {
   date?: boolean
   notes?: boolean
   pic?: boolean
+  variantId?: boolean
 }
 
-export type GoodsTransactionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "adminId" | "companyId" | "itemId" | "type" | "quantity" | "date" | "notes" | "pic", ExtArgs["result"]["goodsTransaction"]>
+export type GoodsTransactionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "adminId" | "companyId" | "itemId" | "type" | "quantity" | "date" | "notes" | "pic" | "variantId", ExtArgs["result"]["goodsTransaction"]>
 export type GoodsTransactionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   item?: boolean | Prisma.GoodsItemDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.GoodsTransaction$variantArgs<ExtArgs>
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
 }
 export type GoodsTransactionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   item?: boolean | Prisma.GoodsItemDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.GoodsTransaction$variantArgs<ExtArgs>
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
 }
 export type GoodsTransactionIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   item?: boolean | Prisma.GoodsItemDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.GoodsTransaction$variantArgs<ExtArgs>
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
 }
 
@@ -806,6 +992,7 @@ export type $GoodsTransactionPayload<ExtArgs extends runtime.Types.Extensions.In
   name: "GoodsTransaction"
   objects: {
     item: Prisma.$GoodsItemPayload<ExtArgs>
+    variant: Prisma.$GoodsVariantPayload<ExtArgs> | null
     company: Prisma.$CompanyPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -818,6 +1005,7 @@ export type $GoodsTransactionPayload<ExtArgs extends runtime.Types.Extensions.In
     date: Date
     notes: string
     pic: string | null
+    variantId: string | null
   }, ExtArgs["result"]["goodsTransaction"]>
   composites: {}
 }
@@ -1213,6 +1401,7 @@ readonly fields: GoodsTransactionFieldRefs;
 export interface Prisma__GoodsTransactionClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   item<T extends Prisma.GoodsItemDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GoodsItemDefaultArgs<ExtArgs>>): Prisma.Prisma__GoodsItemClient<runtime.Types.Result.GetResult<Prisma.$GoodsItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  variant<T extends Prisma.GoodsTransaction$variantArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GoodsTransaction$variantArgs<ExtArgs>>): Prisma.Prisma__GoodsVariantClient<runtime.Types.Result.GetResult<Prisma.$GoodsVariantPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   company<T extends Prisma.CompanyDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CompanyDefaultArgs<ExtArgs>>): Prisma.Prisma__CompanyClient<runtime.Types.Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1252,6 +1441,7 @@ export interface GoodsTransactionFieldRefs {
   readonly date: Prisma.FieldRef<"GoodsTransaction", 'DateTime'>
   readonly notes: Prisma.FieldRef<"GoodsTransaction", 'String'>
   readonly pic: Prisma.FieldRef<"GoodsTransaction", 'String'>
+  readonly variantId: Prisma.FieldRef<"GoodsTransaction", 'String'>
 }
     
 
@@ -1648,6 +1838,25 @@ export type GoodsTransactionDeleteManyArgs<ExtArgs extends runtime.Types.Extensi
    * Limit how many GoodsTransactions to delete.
    */
   limit?: number
+}
+
+/**
+ * GoodsTransaction.variant
+ */
+export type GoodsTransaction$variantArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the GoodsVariant
+   */
+  select?: Prisma.GoodsVariantSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the GoodsVariant
+   */
+  omit?: Prisma.GoodsVariantOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GoodsVariantInclude<ExtArgs> | null
+  where?: Prisma.GoodsVariantWhereInput
 }
 
 /**

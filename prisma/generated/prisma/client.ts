@@ -67,6 +67,11 @@ export type Technician = Prisma.TechnicianModel
  */
 export type GoodsItem = Prisma.GoodsItemModel
 /**
+ * Model GoodsVariant
+ * 
+ */
+export type GoodsVariant = Prisma.GoodsVariantModel
+/**
  * Model GoodsTransaction
  * 
  */

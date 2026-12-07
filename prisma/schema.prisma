@@ -68,6 +68,17 @@ model GoodsItem {
   unit         String
   company      Company            @relation(fields: [companyId], references: [id], onDelete: Cascade)
   transactions GoodsTransaction[]
+  variants     GoodsVariant[]
+}
+
+model GoodsVariant {
+  id         String    @id @default(uuid())
+  itemId     String
+  brand      String    // Merek / Keterangan (contoh: HUAWEI, ZTE, FIBERHOME)
+  typeSeries String    // Type/Seri (contoh: EG8145B, F663V9)
+  quantity   Float     @default(0) // Disimpan untuk kompatibilitas data lama (tidak dipakai di UI)
+  item       GoodsItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  transactions GoodsTransaction[]
 }
 
 model GoodsTransaction {
@@ -80,8 +91,10 @@ model GoodsTransaction {
   date      DateTime  @default(now())
   notes     String
   pic       String?
-  item      GoodsItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
-  company   Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  variantId String?
+  item      GoodsItem    @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  variant   GoodsVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  company   Company      @relation(fields: [companyId], references: [id], onDelete: Cascade)
 }
 
 model EquipmentItem {

@@ -11,7 +11,38 @@ import { ActivityLogView } from './components/views/ActivityLogView';
 import { LoginView } from './components/views/LoginView';
 import { BackButton } from './components/BackButton';
 import { AppProvider, useAppContext } from './store';
-import { Menu } from 'lucide-react';
+import { Menu, Clock } from 'lucide-react';
+
+function LiveClock() {
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(new Date()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const time = now.toLocaleTimeString('id-ID', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  });
+  const date = now.toLocaleDateString('id-ID', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+
+  return (
+    <div className="flex items-center gap-2.5 shrink-0">
+      <Clock size={18} className="text-slate-400 hidden sm:block" />
+      <div className="flex flex-col items-end leading-tight">
+        <span className="text-base font-semibold text-slate-800 tabular-nums">{time}</span>
+        <span className="text-xs text-slate-500 capitalize">{date}</span>
+      </div>
+    </div>
+  );
+}
 
 function Dashboard() {
   const { currentUser, companies, navigateTo, goBack, canGoBack, navHistory, currentNavIndex } = useAppContext();
@@ -43,15 +74,20 @@ function Dashboard() {
 
       <main className="flex-1 flex flex-col h-screen overflow-hidden">
         {/* Header to toggle sidebar */}
-        <header className="bg-white border-b border-slate-200 p-4 flex items-center shadow-sm">
-          <button 
-            onClick={() => setIsSidebarOpen(true)} 
-            className="p-2 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
-          >
-            <Menu size={24} />
-          </button>
-          <BackButton />
-          <h1 className="ml-4 text-xl font-bold text-slate-800 capitalize">Stock Gudang{appTitle}</h1>
+        <header className="bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between gap-4 shadow-sm">
+          <div className="flex items-center min-w-0">
+            <button 
+              onClick={() => setIsSidebarOpen(true)} 
+              className="p-2 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
+            >
+              <Menu size={24} />
+            </button>
+            <BackButton />
+            <div className="ml-2 min-w-0">
+              <h1 className="text-xl font-bold text-slate-800 capitalize leading-tight truncate">Stock Gudang{appTitle}</h1>
+            </div>
+          </div>
+          <LiveClock />
         </header>
 
         <div className="flex-1 overflow-auto">

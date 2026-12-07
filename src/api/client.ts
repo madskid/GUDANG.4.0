@@ -68,7 +68,18 @@ export async function apiFetchDashboard(branchId?: string) {
 // ── Goods ──
 export const apiGoods = {
   create: (p: any) => request<any>('/goods', { method: 'POST', body: JSON.stringify(p) }),
+  update: (id: string, p: any) => request<any>(`/goods/${id}`, { method: 'PUT', body: JSON.stringify(p) }),
   delete: (id: string) => request<void>(`/goods/${id}`, { method: 'DELETE' }),
+};
+
+export const apiGoodsVariants = {
+  list: (itemId: string) => request<any[]>(`/goods/${itemId}/variants`),
+  create: (itemId: string, p: any) =>
+    request<any>(`/goods/${itemId}/variants`, { method: 'POST', body: JSON.stringify(p) }),
+  update: (variantId: string, p: any) =>
+    request<any>(`/goods/variants/${variantId}`, { method: 'PUT', body: JSON.stringify(p) }),
+  delete: (variantId: string) =>
+    request<void>(`/goods/variants/${variantId}`, { method: 'DELETE' }),
 };
 
 export const apiGoodsTransactions = {

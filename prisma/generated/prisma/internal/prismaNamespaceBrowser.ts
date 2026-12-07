@@ -56,6 +56,7 @@ export const ModelName = {
   ActivityLog: 'ActivityLog',
   Technician: 'Technician',
   GoodsItem: 'GoodsItem',
+  GoodsVariant: 'GoodsVariant',
   GoodsTransaction: 'GoodsTransaction',
   EquipmentItem: 'EquipmentItem',
   EquipmentLog: 'EquipmentLog',
@@ -140,6 +141,17 @@ export const GoodsItemScalarFieldEnum = {
 export type GoodsItemScalarFieldEnum = (typeof GoodsItemScalarFieldEnum)[keyof typeof GoodsItemScalarFieldEnum]
 
 
+export const GoodsVariantScalarFieldEnum = {
+  id: 'id',
+  itemId: 'itemId',
+  brand: 'brand',
+  typeSeries: 'typeSeries',
+  quantity: 'quantity'
+} as const
+
+export type GoodsVariantScalarFieldEnum = (typeof GoodsVariantScalarFieldEnum)[keyof typeof GoodsVariantScalarFieldEnum]
+
+
 export const GoodsTransactionScalarFieldEnum = {
   id: 'id',
   adminId: 'adminId',
@@ -149,7 +161,8 @@ export const GoodsTransactionScalarFieldEnum = {
   quantity: 'quantity',
   date: 'date',
   notes: 'notes',
-  pic: 'pic'
+  pic: 'pic',
+  variantId: 'variantId'
 } as const
 
 export type GoodsTransactionScalarFieldEnum = (typeof GoodsTransactionScalarFieldEnum)[keyof typeof GoodsTransactionScalarFieldEnum]

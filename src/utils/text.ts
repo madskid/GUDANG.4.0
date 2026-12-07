@@ -16,6 +16,7 @@ export const UPPERCASE_FIELDS = new Set([
   'unit',
   'plateNumber',
   'pic',
+  'brand',
 ]);
 
 export const PRESERVE_CASE_FIELDS = new Set([

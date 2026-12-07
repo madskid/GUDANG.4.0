@@ -246,6 +246,7 @@ export type GoodsItemWhereInput = {
   unit?: Prisma.StringFilter<"GoodsItem"> | string
   company?: Prisma.XOR<Prisma.CompanyScalarRelationFilter, Prisma.CompanyWhereInput>
   transactions?: Prisma.GoodsTransactionListRelationFilter
+  variants?: Prisma.GoodsVariantListRelationFilter
 }
 
 export type GoodsItemOrderByWithRelationInput = {
@@ -259,6 +260,7 @@ export type GoodsItemOrderByWithRelationInput = {
   unit?: Prisma.SortOrder
   company?: Prisma.CompanyOrderByWithRelationInput
   transactions?: Prisma.GoodsTransactionOrderByRelationAggregateInput
+  variants?: Prisma.GoodsVariantOrderByRelationAggregateInput
 }
 
 export type GoodsItemWhereUniqueInput = Prisma.AtLeast<{
@@ -275,6 +277,7 @@ export type GoodsItemWhereUniqueInput = Prisma.AtLeast<{
   unit?: Prisma.StringFilter<"GoodsItem"> | string
   company?: Prisma.XOR<Prisma.CompanyScalarRelationFilter, Prisma.CompanyWhereInput>
   transactions?: Prisma.GoodsTransactionListRelationFilter
+  variants?: Prisma.GoodsVariantListRelationFilter
 }, "id">
 
 export type GoodsItemOrderByWithAggregationInput = {
@@ -317,6 +320,7 @@ export type GoodsItemCreateInput = {
   unit: string
   company: Prisma.CompanyCreateNestedOneWithoutGoodsInput
   transactions?: Prisma.GoodsTransactionCreateNestedManyWithoutItemInput
+  variants?: Prisma.GoodsVariantCreateNestedManyWithoutItemInput
 }
 
 export type GoodsItemUncheckedCreateInput = {
@@ -329,6 +333,7 @@ export type GoodsItemUncheckedCreateInput = {
   minStock: number
   unit: string
   transactions?: Prisma.GoodsTransactionUncheckedCreateNestedManyWithoutItemInput
+  variants?: Prisma.GoodsVariantUncheckedCreateNestedManyWithoutItemInput
 }
 
 export type GoodsItemUpdateInput = {
@@ -341,6 +346,7 @@ export type GoodsItemUpdateInput = {
   unit?: Prisma.StringFieldUpdateOperationsInput | string
   company?: Prisma.CompanyUpdateOneRequiredWithoutGoodsNestedInput
   transactions?: Prisma.GoodsTransactionUpdateManyWithoutItemNestedInput
+  variants?: Prisma.GoodsVariantUpdateManyWithoutItemNestedInput
 }
 
 export type GoodsItemUncheckedUpdateInput = {
@@ -353,6 +359,7 @@ export type GoodsItemUncheckedUpdateInput = {
   minStock?: Prisma.FloatFieldUpdateOperationsInput | number
   unit?: Prisma.StringFieldUpdateOperationsInput | string
   transactions?: Prisma.GoodsTransactionUncheckedUpdateManyWithoutItemNestedInput
+  variants?: Prisma.GoodsVariantUncheckedUpdateManyWithoutItemNestedInput
 }
 
 export type GoodsItemCreateManyInput = {
@@ -495,6 +502,20 @@ export type FloatFieldUpdateOperationsInput = {
   divide?: number
 }
 
+export type GoodsItemCreateNestedOneWithoutVariantsInput = {
+  create?: Prisma.XOR<Prisma.GoodsItemCreateWithoutVariantsInput, Prisma.GoodsItemUncheckedCreateWithoutVariantsInput>
+  connectOrCreate?: Prisma.GoodsItemCreateOrConnectWithoutVariantsInput
+  connect?: Prisma.GoodsItemWhereUniqueInput
+}
+
+export type GoodsItemUpdateOneRequiredWithoutVariantsNestedInput = {
+  create?: Prisma.XOR<Prisma.GoodsItemCreateWithoutVariantsInput, Prisma.GoodsItemUncheckedCreateWithoutVariantsInput>
+  connectOrCreate?: Prisma.GoodsItemCreateOrConnectWithoutVariantsInput
+  upsert?: Prisma.GoodsItemUpsertWithoutVariantsInput
+  connect?: Prisma.GoodsItemWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.GoodsItemUpdateToOneWithWhereWithoutVariantsInput, Prisma.GoodsItemUpdateWithoutVariantsInput>, Prisma.GoodsItemUncheckedUpdateWithoutVariantsInput>
+}
+
 export type GoodsItemCreateNestedOneWithoutTransactionsInput = {
   create?: Prisma.XOR<Prisma.GoodsItemCreateWithoutTransactionsInput, Prisma.GoodsItemUncheckedCreateWithoutTransactionsInput>
   connectOrCreate?: Prisma.GoodsItemCreateOrConnectWithoutTransactionsInput
@@ -518,6 +539,7 @@ export type GoodsItemCreateWithoutCompanyInput = {
   minStock: number
   unit: string
   transactions?: Prisma.GoodsTransactionCreateNestedManyWithoutItemInput
+  variants?: Prisma.GoodsVariantCreateNestedManyWithoutItemInput
 }
 
 export type GoodsItemUncheckedCreateWithoutCompanyInput = {
@@ -529,6 +551,7 @@ export type GoodsItemUncheckedCreateWithoutCompanyInput = {
   minStock: number
   unit: string
   transactions?: Prisma.GoodsTransactionUncheckedCreateNestedManyWithoutItemInput
+  variants?: Prisma.GoodsVariantUncheckedCreateNestedManyWithoutItemInput
 }
 
 export type GoodsItemCreateOrConnectWithoutCompanyInput = {
@@ -570,6 +593,70 @@ export type GoodsItemScalarWhereInput = {
   unit?: Prisma.StringFilter<"GoodsItem"> | string
 }
 
+export type GoodsItemCreateWithoutVariantsInput = {
+  id?: string
+  adminId: string
+  name: string
+  category: string
+  stock: number
+  minStock: number
+  unit: string
+  company: Prisma.CompanyCreateNestedOneWithoutGoodsInput
+  transactions?: Prisma.GoodsTransactionCreateNestedManyWithoutItemInput
+}
+
+export type GoodsItemUncheckedCreateWithoutVariantsInput = {
+  id?: string
+  adminId: string
+  companyId: string
+  name: string
+  category: string
+  stock: number
+  minStock: number
+  unit: string
+  transactions?: Prisma.GoodsTransactionUncheckedCreateNestedManyWithoutItemInput
+}
+
+export type GoodsItemCreateOrConnectWithoutVariantsInput = {
+  where: Prisma.GoodsItemWhereUniqueInput
+  create: Prisma.XOR<Prisma.GoodsItemCreateWithoutVariantsInput, Prisma.GoodsItemUncheckedCreateWithoutVariantsInput>
+}
+
+export type GoodsItemUpsertWithoutVariantsInput = {
+  update: Prisma.XOR<Prisma.GoodsItemUpdateWithoutVariantsInput, Prisma.GoodsItemUncheckedUpdateWithoutVariantsInput>
+  create: Prisma.XOR<Prisma.GoodsItemCreateWithoutVariantsInput, Prisma.GoodsItemUncheckedCreateWithoutVariantsInput>
+  where?: Prisma.GoodsItemWhereInput
+}
+
+export type GoodsItemUpdateToOneWithWhereWithoutVariantsInput = {
+  where?: Prisma.GoodsItemWhereInput
+  data: Prisma.XOR<Prisma.GoodsItemUpdateWithoutVariantsInput, Prisma.GoodsItemUncheckedUpdateWithoutVariantsInput>
+}
+
+export type GoodsItemUpdateWithoutVariantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  adminId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  stock?: Prisma.FloatFieldUpdateOperationsInput | number
+  minStock?: Prisma.FloatFieldUpdateOperationsInput | number
+  unit?: Prisma.StringFieldUpdateOperationsInput | string
+  company?: Prisma.CompanyUpdateOneRequiredWithoutGoodsNestedInput
+  transactions?: Prisma.GoodsTransactionUpdateManyWithoutItemNestedInput
+}
+
+export type GoodsItemUncheckedUpdateWithoutVariantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  adminId?: Prisma.StringFieldUpdateOperationsInput | string
+  companyId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  stock?: Prisma.FloatFieldUpdateOperationsInput | number
+  minStock?: Prisma.FloatFieldUpdateOperationsInput | number
+  unit?: Prisma.StringFieldUpdateOperationsInput | string
+  transactions?: Prisma.GoodsTransactionUncheckedUpdateManyWithoutItemNestedInput
+}
+
 export type GoodsItemCreateWithoutTransactionsInput = {
   id?: string
   adminId: string
@@ -579,6 +666,7 @@ export type GoodsItemCreateWithoutTransactionsInput = {
   minStock: number
   unit: string
   company: Prisma.CompanyCreateNestedOneWithoutGoodsInput
+  variants?: Prisma.GoodsVariantCreateNestedManyWithoutItemInput
 }
 
 export type GoodsItemUncheckedCreateWithoutTransactionsInput = {
@@ -590,6 +678,7 @@ export type GoodsItemUncheckedCreateWithoutTransactionsInput = {
   stock: number
   minStock: number
   unit: string
+  variants?: Prisma.GoodsVariantUncheckedCreateNestedManyWithoutItemInput
 }
 
 export type GoodsItemCreateOrConnectWithoutTransactionsInput = {
@@ -617,6 +706,7 @@ export type GoodsItemUpdateWithoutTransactionsInput = {
   minStock?: Prisma.FloatFieldUpdateOperationsInput | number
   unit?: Prisma.StringFieldUpdateOperationsInput | string
   company?: Prisma.CompanyUpdateOneRequiredWithoutGoodsNestedInput
+  variants?: Prisma.GoodsVariantUpdateManyWithoutItemNestedInput
 }
 
 export type GoodsItemUncheckedUpdateWithoutTransactionsInput = {
@@ -628,6 +718,7 @@ export type GoodsItemUncheckedUpdateWithoutTransactionsInput = {
   stock?: Prisma.FloatFieldUpdateOperationsInput | number
   minStock?: Prisma.FloatFieldUpdateOperationsInput | number
   unit?: Prisma.StringFieldUpdateOperationsInput | string
+  variants?: Prisma.GoodsVariantUncheckedUpdateManyWithoutItemNestedInput
 }
 
 export type GoodsItemCreateManyCompanyInput = {
@@ -649,6 +740,7 @@ export type GoodsItemUpdateWithoutCompanyInput = {
   minStock?: Prisma.FloatFieldUpdateOperationsInput | number
   unit?: Prisma.StringFieldUpdateOperationsInput | string
   transactions?: Prisma.GoodsTransactionUpdateManyWithoutItemNestedInput
+  variants?: Prisma.GoodsVariantUpdateManyWithoutItemNestedInput
 }
 
 export type GoodsItemUncheckedUpdateWithoutCompanyInput = {
@@ -660,6 +752,7 @@ export type GoodsItemUncheckedUpdateWithoutCompanyInput = {
   minStock?: Prisma.FloatFieldUpdateOperationsInput | number
   unit?: Prisma.StringFieldUpdateOperationsInput | string
   transactions?: Prisma.GoodsTransactionUncheckedUpdateManyWithoutItemNestedInput
+  variants?: Prisma.GoodsVariantUncheckedUpdateManyWithoutItemNestedInput
 }
 
 export type GoodsItemUncheckedUpdateManyWithoutCompanyInput = {
@@ -679,10 +772,12 @@ export type GoodsItemUncheckedUpdateManyWithoutCompanyInput = {
 
 export type GoodsItemCountOutputType = {
   transactions: number
+  variants: number
 }
 
 export type GoodsItemCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   transactions?: boolean | GoodsItemCountOutputTypeCountTransactionsArgs
+  variants?: boolean | GoodsItemCountOutputTypeCountVariantsArgs
 }
 
 /**
@@ -702,6 +797,13 @@ export type GoodsItemCountOutputTypeCountTransactionsArgs<ExtArgs extends runtim
   where?: Prisma.GoodsTransactionWhereInput
 }
 
+/**
+ * GoodsItemCountOutputType without action
+ */
+export type GoodsItemCountOutputTypeCountVariantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.GoodsVariantWhereInput
+}
+
 
 export type GoodsItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -714,6 +816,7 @@ export type GoodsItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   unit?: boolean
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
   transactions?: boolean | Prisma.GoodsItem$transactionsArgs<ExtArgs>
+  variants?: boolean | Prisma.GoodsItem$variantsArgs<ExtArgs>
   _count?: boolean | Prisma.GoodsItemCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["goodsItem"]>
 
@@ -756,6 +859,7 @@ export type GoodsItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs 
 export type GoodsItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
   transactions?: boolean | Prisma.GoodsItem$transactionsArgs<ExtArgs>
+  variants?: boolean | Prisma.GoodsItem$variantsArgs<ExtArgs>
   _count?: boolean | Prisma.GoodsItemCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type GoodsItemIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -770,6 +874,7 @@ export type $GoodsItemPayload<ExtArgs extends runtime.Types.Extensions.InternalA
   objects: {
     company: Prisma.$CompanyPayload<ExtArgs>
     transactions: Prisma.$GoodsTransactionPayload<ExtArgs>[]
+    variants: Prisma.$GoodsVariantPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1176,6 +1281,7 @@ export interface Prisma__GoodsItemClient<T, Null = never, ExtArgs extends runtim
   readonly [Symbol.toStringTag]: "PrismaPromise"
   company<T extends Prisma.CompanyDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CompanyDefaultArgs<ExtArgs>>): Prisma.Prisma__CompanyClient<runtime.Types.Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   transactions<T extends Prisma.GoodsItem$transactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GoodsItem$transactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GoodsTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  variants<T extends Prisma.GoodsItem$variantsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GoodsItem$variantsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GoodsVariantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1633,6 +1739,30 @@ export type GoodsItem$transactionsArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.GoodsTransactionScalarFieldEnum | Prisma.GoodsTransactionScalarFieldEnum[]
+}
+
+/**
+ * GoodsItem.variants
+ */
+export type GoodsItem$variantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the GoodsVariant
+   */
+  select?: Prisma.GoodsVariantSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the GoodsVariant
+   */
+  omit?: Prisma.GoodsVariantOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GoodsVariantInclude<ExtArgs> | null
+  where?: Prisma.GoodsVariantWhereInput
+  orderBy?: Prisma.GoodsVariantOrderByWithRelationInput | Prisma.GoodsVariantOrderByWithRelationInput[]
+  cursor?: Prisma.GoodsVariantWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.GoodsVariantScalarFieldEnum | Prisma.GoodsVariantScalarFieldEnum[]
 }
 
 /**

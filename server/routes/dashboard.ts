@@ -31,7 +31,7 @@ router.get('/all-data', async (req: AuthRequest, res) => {
       allUsers,
       activityLogs
     ] = await Promise.all([
-      prisma.goodsItem.findMany({ where }),
+      prisma.goodsItem.findMany({ where, include: { variants: { orderBy: { brand: 'asc' } } } }),
       prisma.goodsTransaction.findMany({ where, orderBy: { date: 'desc' } }),
       prisma.equipmentItem.findMany({ where }),
       prisma.equipmentLog.findMany({ where, orderBy: { date: 'desc' } }),

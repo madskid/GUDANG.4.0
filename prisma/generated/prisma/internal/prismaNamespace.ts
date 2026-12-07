@@ -402,6 +402,7 @@ export const ModelName = {
   ActivityLog: 'ActivityLog',
   Technician: 'Technician',
   GoodsItem: 'GoodsItem',
+  GoodsVariant: 'GoodsVariant',
   GoodsTransaction: 'GoodsTransaction',
   EquipmentItem: 'EquipmentItem',
   EquipmentLog: 'EquipmentLog',
@@ -423,7 +424,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "company" | "activityLog" | "technician" | "goodsItem" | "goodsTransaction" | "equipmentItem" | "equipmentLog" | "vehicleItem" | "vehicleLog" | "vehicleNeed"
+    modelProps: "user" | "company" | "activityLog" | "technician" | "goodsItem" | "goodsVariant" | "goodsTransaction" | "equipmentItem" | "equipmentLog" | "vehicleItem" | "vehicleLog" | "vehicleNeed"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -794,6 +795,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.GoodsItemCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.GoodsItemCountAggregateOutputType> | number
+        }
+      }
+    }
+    GoodsVariant: {
+      payload: Prisma.$GoodsVariantPayload<ExtArgs>
+      fields: Prisma.GoodsVariantFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.GoodsVariantFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoodsVariantPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.GoodsVariantFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoodsVariantPayload>
+        }
+        findFirst: {
+          args: Prisma.GoodsVariantFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoodsVariantPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.GoodsVariantFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoodsVariantPayload>
+        }
+        findMany: {
+          args: Prisma.GoodsVariantFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoodsVariantPayload>[]
+        }
+        create: {
+          args: Prisma.GoodsVariantCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoodsVariantPayload>
+        }
+        createMany: {
+          args: Prisma.GoodsVariantCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.GoodsVariantCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoodsVariantPayload>[]
+        }
+        delete: {
+          args: Prisma.GoodsVariantDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoodsVariantPayload>
+        }
+        update: {
+          args: Prisma.GoodsVariantUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoodsVariantPayload>
+        }
+        deleteMany: {
+          args: Prisma.GoodsVariantDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.GoodsVariantUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.GoodsVariantUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoodsVariantPayload>[]
+        }
+        upsert: {
+          args: Prisma.GoodsVariantUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoodsVariantPayload>
+        }
+        aggregate: {
+          args: Prisma.GoodsVariantAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGoodsVariant>
+        }
+        groupBy: {
+          args: Prisma.GoodsVariantGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GoodsVariantGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.GoodsVariantCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GoodsVariantCountAggregateOutputType> | number
         }
       }
     }
@@ -1340,6 +1415,17 @@ export const GoodsItemScalarFieldEnum = {
 export type GoodsItemScalarFieldEnum = (typeof GoodsItemScalarFieldEnum)[keyof typeof GoodsItemScalarFieldEnum]
 
 
+export const GoodsVariantScalarFieldEnum = {
+  id: 'id',
+  itemId: 'itemId',
+  brand: 'brand',
+  typeSeries: 'typeSeries',
+  quantity: 'quantity'
+} as const
+
+export type GoodsVariantScalarFieldEnum = (typeof GoodsVariantScalarFieldEnum)[keyof typeof GoodsVariantScalarFieldEnum]
+
+
 export const GoodsTransactionScalarFieldEnum = {
   id: 'id',
   adminId: 'adminId',
@@ -1349,7 +1435,8 @@ export const GoodsTransactionScalarFieldEnum = {
   quantity: 'quantity',
   date: 'date',
   notes: 'notes',
-  pic: 'pic'
+  pic: 'pic',
+  variantId: 'variantId'
 } as const
 
 export type GoodsTransactionScalarFieldEnum = (typeof GoodsTransactionScalarFieldEnum)[keyof typeof GoodsTransactionScalarFieldEnum]
@@ -1644,6 +1731,7 @@ export type GlobalOmitConfig = {
   activityLog?: Prisma.ActivityLogOmit
   technician?: Prisma.TechnicianOmit
   goodsItem?: Prisma.GoodsItemOmit
+  goodsVariant?: Prisma.GoodsVariantOmit
   goodsTransaction?: Prisma.GoodsTransactionOmit
   equipmentItem?: Prisma.EquipmentItemOmit
   equipmentLog?: Prisma.EquipmentLogOmit

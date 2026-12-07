@@ -63,6 +63,15 @@ export interface GoodsItem {
   stock: number;
   minStock: number;
   unit: string;
+  variants?: GoodsVariant[];
+}
+
+export interface GoodsVariant {
+  id: string;
+  itemId: string;
+  brand: string;
+  typeSeries: string;
+  quantity: number;
 }
 
 export interface GoodsTransaction {
@@ -75,6 +84,7 @@ export interface GoodsTransaction {
   date: string;
   notes: string;
   pic?: string;
+  variantId?: string | null;
 }
 
 export interface EquipmentItem {

@@ -32,6 +32,7 @@ RUN npm ci --omit=dev
 # Copy built assets and generated Prisma
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/prisma ./prisma
+COPY --from=builder /app/prisma7.config.ts ./prisma7.config.ts
 COPY --from=builder /app/server ./server
 COPY --from=builder /app/src/utils ./src/utils
 COPY --from=builder /app/node_modules/better-sqlite3 ./node_modules/better-sqlite3
@@ -43,4 +44,4 @@ RUN mkdir -p database
 EXPOSE 3008
 
 # Start server
-CMD ["node", "--import", "tsx", "server/index.ts"]
+CMD ["sh", "-c", "npx prisma db push && node --import tsx server/index.ts"]

@@ -37,6 +37,17 @@ export async function request<T>(path: string, opts: RequestInit = {}): Promise<
 }
 
 // ── Auth ──
+export async function apiAuthSetupStatus() {
+  return request<{ setupRequired: boolean }>('/auth/setup-status');
+}
+
+export async function apiRegisterSuperadmin(name: string, username: string, password: string) {
+  return request<{ success: boolean }>('/auth/register-superadmin', {
+    method: 'POST',
+    body: JSON.stringify({ name, username, password }),
+  });
+}
+
 export async function apiLogin(username: string, password: string) {
   const data = await request<{ token: string; user: any }>('/auth/login', {
     method: 'POST',

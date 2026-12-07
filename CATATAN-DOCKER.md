@@ -48,6 +48,8 @@ D:\...\GUDANG V3.1.1\
 
 ## 4. Jalankan container + mount folder database
 
+Untuk instalasi baru, folder database boleh kosong. Skema tabel akan dibuat otomatis saat container mulai, lalu buka aplikasi untuk mendaftarkan akun administrator/superadmin pertama. Proses pendaftaran hanya tersedia selama database belum memiliki akun. Jika menggunakan database lama yang sudah memiliki akun, aplikasi langsung menampilkan halaman login.
+
 PowerShell:
 
 ```powershell

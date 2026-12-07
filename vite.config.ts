@@ -1,9 +1,12 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
-import {defineConfig} from 'vite';
+import {defineConfig, loadEnv} from 'vite';
 
-export default defineConfig(() => {
+export default defineConfig(({mode}) => {
+  const env = loadEnv(mode, process.cwd(), '');
+  const backendPort = process.env.PORT || env.PORT || '3008';
+
   return {
     plugins: [react(), tailwindcss()],
     resolve: {
@@ -19,7 +22,7 @@ export default defineConfig(() => {
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
       proxy: {
         '/api': {
-          target: 'http://localhost:4002',
+          target: `http://localhost:${backendPort}`,
           changeOrigin: true,
           secure: false,
         },

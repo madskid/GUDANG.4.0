@@ -14,4 +14,4 @@ services:
       - .:/app
       # Exclude node_modules from host to use container's version
       - /app/node_modules
-    command: ["sh", "-c", "mkdir -p database && npm run dev"]
+    command: ["sh", "-c", "mkdir -p database && npm run db:push && npm run dev"]

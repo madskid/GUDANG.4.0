@@ -2,11 +2,71 @@ import { Router } from 'express';
 import { prisma } from '../lib/prisma.js';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
-import { isRole } from '../../src/utils/text.js';
 import { authenticateToken, AuthRequest } from '../middleware/auth.js';
 import { logActivity } from '../lib/activityLog.js';
 
 const router = Router();
+
+router.get('/setup-status', async (_req, res) => {
+  try {
+    const existingUser = await prisma.user.findFirst({ select: { id: true } });
+    const setupRequired = !existingUser;
+    res.json({ setupRequired });
+  } catch (error) {
+    console.error('Setup status error:', error);
+    res.status(500).json({ message: 'Gagal memeriksa status setup' });
+  }
+});
+
+router.post('/register-superadmin', async (req, res) => {
+  try {
+    const body = req.body ?? {};
+    const name = String(body.name ?? '').trim().toUpperCase();
+    const username = String(body.username ?? '').trim();
+    const password = String(body.password ?? '');
+
+    if (!name || !username || !password) {
+      res.status(400).json({ message: 'Nama, username, dan password wajib diisi' });
+      return;
+    }
+    if (password.length < 8) {
+      res.status(400).json({ message: 'Password harus minimal 8 karakter' });
+      return;
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+    const user = await prisma.$transaction(async (tx) => {
+      const existingUser = await tx.user.findFirst({ select: { id: true } });
+      if (existingUser) {
+        return null;
+      }
+
+      return tx.user.create({
+        data: {
+          name,
+          username,
+          password: hashedPassword,
+          role: 'SUPERADMIN',
+          companyId: null,
+        },
+      });
+    });
+
+    if (!user) {
+      res.status(409).json({ message: 'Setup awal sudah selesai. Silakan login.' });
+      return;
+    }
+
+    res.status(201).json({ success: true });
+  } catch (error) {
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002') {
+      res.status(409).json({ message: 'Username sudah digunakan' });
+      return;
+    }
+    console.error('Superadmin registration error:', error);
+    res.status(500).json({ message: 'Gagal mendaftarkan administrator' });
+  }
+});
 
 router.post('/login', async (req, res) => {
   try {

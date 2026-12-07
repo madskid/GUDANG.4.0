@@ -138,17 +138,19 @@ Tersedia dua pendekatan:
 - **`Dockerfile`** — image produksi multi-stage (membangun frontend, lalu menyajikan `dist` + API pada port `3008`).
 - **`docker-compose.yml`** — mode development (mount source, menjalankan `npm run dev`, port `3007` & `3008`).
 
+Saat container pertama kali dijalankan, skema SQLite disiapkan otomatis. Jika database belum memiliki akun, aplikasi menampilkan formulir pendaftaran administrator/superadmin pertama; setelah akun dibuat, halaman login digunakan seperti biasa. Pendaftaran awal hanya dapat dilakukan sebelum akun pertama dibuat.
+
 Panduan lengkap untuk memindahkan aplikasi tanpa Docker Hub (load image `.tar.gz`) dan menyimpan database SQLite di folder host tersedia di [`CATATAN-DOCKER.md`](./CATATAN-DOCKER.md).
 
 ## Port
 
 | Mode | Frontend | Backend API | Keterangan |
 |---|---|---|---|
-| Development (`npm run dev`) | `3007` | `PORT` di `.env` (default `4002`) | Vite mem-proxy `/api` ke port backend |
+| Development (`npm run dev`) | `3007` | `PORT` di `.env` (default `3008`) | Vite mem-proxy `/api` ke port backend |
 | Produksi (`npm start`) | — | `PORT` (default `3008`) | Satu port menyajikan `dist` + API |
 | Docker (produksi) | — | `3008` | Lihat `CATATAN-DOCKER.md` |
 
-> **Penting:** nilai `PORT` di `.env` untuk mode development harus sama dengan target proxy `/api` di `vite.config.ts` (saat ini `http://localhost:4002`). Jika Anda mengganti `PORT`, sesuaikan juga target proxy tersebut.
+> **Penting:** Vite meneruskan `/api` ke nilai `PORT` dari environment atau `.env` (default `3008`), sama seperti port backend.
 
 ## Skrip npm
 
@@ -171,7 +173,7 @@ Panduan lengkap untuk memindahkan aplikasi tanpa Docker Hub (load image `.tar.gz
 - **`Cannot find module '.../prisma/generated/prisma/...'`** — jalankan `npm run db:generate`.
 - **Error build `better-sqlite3`** — pastikan toolchain build tersedia (Python 3, `make`, `g++`). Pada Docker sudah ditangani di `Dockerfile`.
 - **Login gagal / tabel tidak ditemukan** — pastikan `database/warehouse.db` sudah dibuat (`npm run db:push`) dan data awal sudah di-seed (`npm run seed`).
-- **Port bentrok** — ubah `PORT` di `.env` (dan target proxy Vite) atau gunakan port host lain saat Docker (`-p 8080:3008`).
+- **Port bentrok** — ubah `PORT` di `.env` atau gunakan port host lain saat Docker (`-p 8080:3008`).
 - **API tidak merespons di development** — pastikan `PORT` di `.env` sama dengan target proxy di `vite.config.ts`.
 - **`npm run clean` gagal di Windows** — skrip memakai `rm -rf` (Unix); hapus folder `dist` secara manual bila perlu.
 
